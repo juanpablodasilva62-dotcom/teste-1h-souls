@@ -6,7 +6,7 @@ export const entrada = {
   travado: false, livre: false, bordaX: 0, bordaY: 0,
   aoSoltarMouse: null, sensibilidade: 1, prendeu: false,
 };
-let alvo = null, ux = null, uy = null, jaTravou = false;
+let alvo = null, ux = null, uy = null, jaTravou = false, mudos = 0, travaBoa = false;
 const USADAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab']);
 
 function codigo(e) {
@@ -36,6 +36,7 @@ export function ligarEntrada(canvas) {
   addEventListener('pointerup', () => { entrada.segura = false; });
   addEventListener('pointermove', (e) => {
     if (entrada.travado) {
+      if (!travaBoa) { const m = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (m > 0 && m < 300) travaBoa = true; else if (++mudos > 60) { desistirDaTrava(); return; } }
       // alguns navegadores mandam um salto enorme de vez em quando: corta
       entrada.dx += Math.max(-220, Math.min(220, e.movementX || 0));
       entrada.dy += Math.max(-220, Math.min(220, e.movementY || 0));
@@ -47,7 +48,7 @@ export function ligarEntrada(canvas) {
       entrada.bordaY = py < 0.06 ? (py - 0.06) / 0.06 : py > 0.94 ? (py - 0.94) / 0.06 : 0;
     }
   });
-  document.addEventListener('mouseleave', () => { ux = null; });
+  document.addEventListener('mouseleave', () => { ux = null; entrada.bordaY = 0; }); // saiu pela barra do navegador: a câmera não continua subindo
   document.addEventListener('pointerlockchange', () => {
     const agora = document.pointerLockElement === alvo;
     const soltou = entrada.travado && !agora;
@@ -62,6 +63,9 @@ export function ligarEntrada(canvas) {
 export function soltarTudo() { entrada.teclas.clear(); entrada.novas.clear(); entrada.segura = false; entrada.clique = false; }
 
 let tentativas = 0;
+// mouse preso que nunca conta quanto andou deixaria a câmera parada: solta e usa o modo livre
+function desistirDaTrava() { mudos = 0; tentativas = 99; soltarMouse(); jaTravou = entrada.prendeu = false; entrada.livre = true; }
+
 export function prenderMouse() {
   if (!alvo || entrada.travado) return;
   if (!jaTravou && ++tentativas > 5) { entrada.livre = true; return; } // este navegador não prende: para de insistir

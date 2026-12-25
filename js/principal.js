@@ -95,8 +95,8 @@ function descansar() { j.jog.encher(); j.efeitos.limpar(); if (!j.vencido) { for
 function continuar() { const e = j.voltaPra || 'jogando'; jogar(); if (e !== 'jogando') { j.mudar(e); j.tEstado = 1; } j.voltaPra = null; }
 function jogar() { som.iniciar(); hud.painel(null); hud.mostrar(true); prenderMouse(); j.mudar('jogando'); soltarTudo(); }
 function entrar() {
+  jogar(); // a trava do mouse vem antes: a tela cheia gasta o clique, e sem clique o navegador nega a trava
   if (/Android/i.test(navigator.userAgent) && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
-  jogar();
 }
 function renascer() {
   if (j.estado !== 'morto') return; descansar(); j.jog.renascer(voltaPraFogueira() ? NA_FOGUEIRA : LUGAR.inicio); j.ritmo = 1; jogar();

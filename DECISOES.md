@@ -42,7 +42,8 @@ Calibrada com robôs, não com gente. O robô atento passa sem morrer. O robô l
 ## Controle
 
 - Mouse e teclado. Botão direito fica de fora: no Android ele é "voltar".
-- O mouse prende na tela quando o navegador deixa. Se não deixa, entra o modo livre: a câmera segue o cursor e continua girando na borda. As setas também giram.
+- O mouse prende na tela quando o navegador deixa. Se não deixa, entra o modo livre: a câmera segue o cursor e continua girando na borda. As setas também giram. Se o navegador prende o mouse mas não informa o movimento, o jogo larga a trava sozinho e passa pro modo livre.
+- No Android o jogo entra em tela cheia no primeiro clique. A trava do mouse é pedida antes, porque a tela cheia gasta o clique.
 - Cada tecla só aparece na hora em que serve e some depois de usada.
 
 ## Visual
