@@ -4,7 +4,7 @@ export const entrada = {
   teclas: new Set(), novas: new Set(),
   dx: 0, dy: 0, clique: false, segura: false,
   travado: false, livre: false, bordaX: 0, bordaY: 0,
-  aoSoltarMouse: null,
+  aoSoltarMouse: null, sensibilidade: 1,
 };
 let alvo = null, ux = null, uy = null, jaTravou = false;
 const USADAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab']);
@@ -21,7 +21,7 @@ export function ligarEntrada(canvas) {
   alvo = canvas;
   addEventListener('keydown', (e) => {
     const c = codigo(e);
-    if (USADAS.has(c)) e.preventDefault();
+    if (USADAS.has(c) && document.body.classList.contains('jogando')) e.preventDefault();
     if (!e.repeat) entrada.novas.add(c);
     entrada.teclas.add(c);
   });
@@ -61,8 +61,10 @@ export function ligarEntrada(canvas) {
 
 export function soltarTudo() { entrada.teclas.clear(); entrada.novas.clear(); entrada.segura = false; entrada.clique = false; }
 
+let tentativas = 0;
 export function prenderMouse() {
-  if (!alvo) return;
+  if (!alvo || entrada.travado) return;
+  if (!jaTravou && ++tentativas > 5) { entrada.livre = true; return; } // este navegador não prende: para de insistir
   if (!alvo.requestPointerLock) { entrada.livre = true; return; }
   try {
     const r = alvo.requestPointerLock();

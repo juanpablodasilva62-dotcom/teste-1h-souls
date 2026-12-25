@@ -26,7 +26,7 @@
 <section id="titulo" class="painel">
   <h1>Pavio</h1>
   <p>As velas desta ruína não dormem faz cem anos.<br>Você veio apagar a luz.</p>
-  <button id="jogar">Entrar na ruína</button>
+  <div class="botoes"><button id="jogar">Entrar na ruína</button><button id="zerar" class="leve" hidden>Começar do zero</button></div>
 </section>
 <section id="morte" class="painel" hidden>
   <h2>Sua chama apagou</h2>
@@ -36,12 +36,13 @@
 <section id="pausa" class="painel" hidden>
   <h2>Pausa</h2>
   <ul id="teclas"></ul>
-  <button id="continuar">Continuar</button>
+  <label id="ajuste">Mouse <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+  <div class="botoes"><button id="continuar">Continuar</button><button id="som" class="leve">Desligar o som</button><button id="cheia" class="leve">Tela cheia</button></div>
 </section>
 <section id="fim" class="painel" hidden>
   <h2>Boa noite</h2>
   <p>Estearina dormiu. A ruína também.</p><p id="placar"></p>
-  <button id="ficar">Ficar mais um pouco</button>
+  <div class="botoes"><button id="ficar">Ficar mais um pouco</button><button id="outra" class="leve">Começar do zero</button></div>
 </section>
 <div id="erro" hidden></div>
 <script type="module" src="js/principal.js"></script>

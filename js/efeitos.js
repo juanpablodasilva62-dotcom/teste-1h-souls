@@ -36,11 +36,14 @@ void main(){
 export class Efeitos {
   constructor(cena) {
     this.cena = cena; this.n = 170; this.i = 0;
-    this.malha = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), this.n);
+    this.malha = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .16 }), this.n);
     this.malha.frustumCulled = false; this.malha.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.p = []; const c = new THREE.Color(1, 1, 1);
     for (let i = 0; i < this.n; i++) { this.p.push({ v: 0, t: 1, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, g: 9, s: .1 }); this.malha.setColorAt(i, c); }
-    cena.add(this.malha);
+    cena.add(this.malha); brilho = brilho || texturaBrilho();
+    // fumaça: pontos macios
+    this.nf = 60; this.if = 0; this.f = Array.from({ length: this.nf }, () => ({ t: 1, v: 0, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, s: 1 })); const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.nf * 3), 3)); gf.setAttribute('q', new THREE.BufferAttribute(new Float32Array(this.nf * 2), 2));
+    this.uf = { m: { value: brilho }, alt: { value: 600 } }; this.fum = new THREE.Points(gf, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.uf, vertexShader: 'attribute vec2 q; uniform float alt; varying float a; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); a=q.y; gl_Position=projectionMatrix*m; gl_PointSize=min(q.x*alt/-m.z,420.); }', fragmentShader: 'uniform sampler2D m; varying float a; void main(){ gl_FragColor=vec4(.86,.82,.92,texture2D(m,gl_PointCoord).a*a); }' })); this.fum.frustumCulled = false; this.fum.renderOrder = 4; cena.add(this.fum);
     this.m4 = new THREE.Matrix4(); this.cor = new THREE.Color();
     this.marcas = []; this.geoMarca = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
     this.bolas = [];
@@ -56,6 +59,7 @@ export class Efeitos {
     }
     this.malha.instanceColor.needsUpdate = true;
   }
+  fumaca(q, x, y, z, { area = .2, sobe = 1, tam = .7, vida = 1.8 } = {}) { for (let k = 0; k < q; k++) { const p = this.f[this.if]; this.if = (this.if + 1) % this.nf; Object.assign(p, { t: -k * .05, v: vida * (.7 + Math.random() * .6), x: x + (Math.random() - .5) * area, y: y + (Math.random() - .5) * area, z: z + (Math.random() - .5) * area, vx: (Math.random() - .5) * .5, vz: (Math.random() - .5) * .5, vy: sobe * (.6 + Math.random() * .8), s: tam * (.7 + Math.random() * .7) }); } }
   marca(tipo, cor = 0xff7a2e) {
     let m = this.marcas.find((k) => !k.ativa);
     if (!m) {
@@ -90,5 +94,6 @@ export class Efeitos {
       const e = this.m4.elements; e[0] = e[5] = e[10] = Math.max(s, 0); e[12] = p.x; e[13] = s > 0 ? p.y : -50; e[14] = p.z; this.malha.setMatrixAt(i, this.m4);
     }
     this.malha.instanceMatrix.needsUpdate = true;
+    const P = this.fum.geometry.attributes.position, Q = this.fum.geometry.attributes.q; let tem = false; for (let i = 0; i < this.nf; i++) { const p = this.f[i]; let a = 0; if (p.t < p.v) { p.t += dt; tem = true; const k = Math.max(0, p.t / p.v); if (p.t > 0) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; a = Math.min(1, k * 6) * (1 - k) * .5; } P.setXYZ(i, p.x, p.y, p.z); Q.setXY(i, p.s * (.5 + k * 1.3), a); } else Q.setXY(i, 0, 0); } this.fum.visible = tem; P.needsUpdate = Q.needsUpdate = true;
   }
 }

@@ -17,7 +17,7 @@ export class Jogador {
   renascer(l) { this.pos.set(l.x, 0, l.z); this.yaw = l.yaw ?? 0; this.pitch = 0; this.vx = this.vz = 0; this.vivo = true; this.encher(); this.golpeT = -1; this.combo = 0; this.fila = false; this.desvioT = -1; this.chaT = -1; this.folga = 0; this.dor = 0; this.tremor = 0; this.passada = 0; this.cai = 0; this.fov = 0; this.senta = 0; this.empX = this.empZ = 0; }
   encher() { this.vida = this.vidaMax; this.folego = N.jogador.folegoMax; this.espera = 0; this.cha = N.cha.quantidade; }
   olhar(dt) {
-    const s = N.jogador.sensibilidadeMouse; let gx = 0, gy = 0; const T = entrada.teclas;
+    const s = N.jogador.sensibilidadeMouse * entrada.sensibilidade; let gx = 0, gy = 0; const T = entrada.teclas;
     if (T.has('ArrowLeft')) gx--; if (T.has('ArrowRight')) gx++; if (T.has('ArrowUp')) gy--; if (T.has('ArrowDown')) gy++;
     this.yaw -= entrada.dx * s + (gx * N.jogador.giroNasSetas + entrada.bordaX * N.jogador.giroNaBorda) * dt; this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch - entrada.dy * s - (gy * 1.5 + entrada.bordaY * 1.4) * dt)); entrada.dx = entrada.dy = 0;
   }
@@ -34,7 +34,7 @@ export class Jogador {
     const ax = this.pos.x, az = this.pos.z; this.pos.x += (this.vx + this.empX) * dt; this.pos.z += (this.vz + this.empZ) * dt; this.empX = mola(this.empX, 0, 7, dt); this.empZ = mola(this.empZ, 0, 7, dt);
     for (const i of [...this.j.inimigos, this.j.chefe]) if (i.vivo && !(this.desvioT >= 0)) { const ex = this.pos.x - i.pos.x, ez = this.pos.z - i.pos.z, e = Math.hypot(ex, ez), r = i.d.raio + NJ.raio; if (e < r && e > 1e-4 && (i.altura || 0) < 1) { this.pos.x += ex / e * (r - e); this.pos.z += ez / e * (r - e); } }
     this.j.mundo.colidir(this.pos, NJ.raio);
-    const andou = Math.hypot(this.pos.x - ax, this.pos.z - az); this.andou = (this.andou || 0) + andou; if (this.desvioT < 0) { const antes = Math.floor(this.passada / 2.1); this.passada += andou; if (Math.floor(this.passada / 2.1) !== antes) this.j.som.passo(); }
+    const andou = Math.hypot(this.pos.x - ax, this.pos.z - az); this.andou = (this.andou || 0) + andou; if (this.desvioT < 0) { const antes = Math.floor(this.passada / 2.1); this.passada += andou; if (Math.floor(this.passada / 2.1) !== antes) this.j.som.passo(this.pos.x < -20.3 && Math.abs(this.pos.z - 2) < 1.2 ? 'madeira' : this.pos.x < -14 ? 'grama' : 'pedra'); }
     // golpe
     if (entrada.clique && this.chaT < 0) { if (this.golpeT < 0 && this.desvioT < 0) this.golpear(); else this.fila = true; }
     if (this.golpeT >= 0) {

@@ -36,8 +36,8 @@ export class Chefe {
     this.vida -= dano; this.a.piscar = 1;
     if (this.vida <= 0) {
       this.largar();
-      if (this.fase === 0) { this.vida = 0; this.mudar('derrete'); this.j.efeitos.limpar(); this.j.som.derrete(); this.j.aoDerreter(); return 'acertou'; }
-      this.vivo = false; this.derrotada = true; this.mudar('apagada'); this.j.efeitos.limpar(); this.j.som.apagarChefe(); this.j.aoVencer(); return 'apagou';
+      if (this.fase === 0) { this.vida = 0; this.mudar('derrete'); this.j.efeitos.limpar(); this.j.som.derrete(); this.j.aoDerreter(); for (let n = 0; n < 3; n++) this.j.efeitos.soltar(16, this.pos.x, .6 + n * .5, this.pos.z, 0xffe3b8, { forca: 7, sobe: 5, tam: .13, area: 1.4, vida: 1.1 }); return 'acertou'; }
+      this.vivo = false; this.derrotada = true; this.mudar('apagada'); this.j.efeitos.limpar(); this.j.som.apagarChefe(); for (let n = 0; n < 4; n++) this.j.efeitos.fumaca(8, this.pos.x, 2 + n * .5, this.pos.z, { area: 1.2, tam: 1.6, vida: 3 }); this.j.aoVencer(); return 'apagou';
     }
     return 'acertou';
   }

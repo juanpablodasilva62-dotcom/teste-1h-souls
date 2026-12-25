@@ -27,7 +27,7 @@ export class Inimigo {
   }
   reviver() {
     this.vida = this.d.vida; this.vivo = true; this.pos.set(this.casa.x, 0, this.casa.z); this.yaw = this.casa.yaw;
-    this.chama = 1; this.quente = 0; this.susto = 0; this.piscar = 0; this.vidro = 0; this.deita = 0; this.achata = 1; this.altura = 0; this.parado = 0;
+    this.chama = 1; this.quente = 0; this.susto = 0; this.piscar = 0; this.v = [0, 0, 0, 0, 0]; this.deita = 0; this.achata = 1; this.altura = 0; this.parado = 0;
     this.largarMarca(); this.mudar('dorme'); this.desenhar(0);
   }
   largarMarca() { if (this.marca) { this.marca.soltar(); this.marca = null; } }
@@ -70,7 +70,7 @@ export class Inimigo {
   notar() { this.mudar('nota'); this.j.som.nota(this.tipo); }
   apagar() {
     this.vivo = false; this.largarMarca(); this.mudar('apagado');
-    const e = this.j.efeitos; e.soltar(14, this.pos.x, 1.1, this.pos.z, this.m.cor, { forca: 3, sobe: 3 }); e.soltar(10, this.pos.x, 1.4, this.pos.z, 0xb9b3c9, { forca: .5, sobe: 1.2, peso: -.6, vida: 1.6, tam: .11 });
+    const e = this.j.efeitos; e.soltar(14, this.pos.x, 1.1, this.pos.z, this.m.cor, { forca: 3, sobe: 3 }); e.fumaca(12, this.pos.x, this.m.H + .2, this.pos.z);
     this.j.som.apagar(); this.j.aoApagar(this);
   }
   atualizar(dt) {
@@ -143,17 +143,21 @@ export class Inimigo {
   }
   desenhar(dt) {
     const g = this.m, e = this.estado, D = this.d, tt = this.j.tempo + this.fase;
-    let chama = 1, quente = 0, achata = 1, deita = 0, altura = 0, vidro = 0;
+    let chama = 1, quente = 0, achata = 1, deita = 0, altura = 0;
     if (e === 'dorme') { chama = .7; achata = 1 + S(tt * 1.6) * .025; }
     if (e === 'nota') { chama = 1.7; altura = Math.max(0, S(Math.min(1, this.t / .3) * Math.PI)) * .35; }
     if (e === 'persegue') { achata = 1 + S(tt * 11) * .06; altura = this.tipo === 'toco' ? Math.abs(S(tt * 7)) * .16 : 0; }
-    if (e === 'prepara') { const k = this.t / D.preparo; chama = 1 + k * 1.9; quente = k; if (this.tipo === 'toco') achata = 1 - .38 * Math.min(1, k * 1.6); if (this.tipo === 'redoma') vidro = Math.min(1, k * 1.8); if (this.tipo === 'lume') achata = 1 - .12 * k; }
-    if (e === 'golpe') { chama = 2.6; quente = 1; if (this.tipo === 'toco') { achata = 1.25; altura = S(this.t / D.golpe * Math.PI) * .8; deita = -.5; } if (this.tipo === 'redoma') vidro = -1; }
-    if (e === 'recupera') { chama = .45; if (this.tipo === 'toco') { deita = -1.25 * Math.min(1, (D.recupera - this.t) * 4); achata = .9; } if (this.tipo === 'redoma') vidro = this.t > D.recupera - .35 ? 0 : -1; if (this.tipo === 'lume') achata = .9; }
-    if (e === 'apagado') { chama = 0; achata = Math.max(.6, 1 - this.t); vidro = 0; }
+    if (e === 'prepara') { const k = this.t / D.preparo; chama = 1 + k * 1.9; quente = k; if (this.tipo === 'toco') achata = 1 - .38 * Math.min(1, k * 1.6); if (this.tipo === 'lume') achata = 1 - .12 * k; }
+    if (e === 'golpe') { chama = 2.6; quente = 1; if (this.tipo === 'toco') { achata = 1.25; altura = S(this.t / D.golpe * Math.PI) * .8; deita = -.5; } }
+    if (e === 'recupera') { chama = .45; if (this.tipo === 'redoma') deita = -.12; if (this.tipo === 'toco') { deita = -1.25 * Math.min(1, (D.recupera - this.t) * 4); achata = .9; } if (this.tipo === 'lume') achata = .9; }
+    if (e === 'apagado') { chama = 0; achata = Math.max(.6, 1 - this.t); }
     const k = dt === 0 ? 1e3 : 16;
     const q = dt || 1;
-    this.chama = mola(this.chama, chama, k, q); this.quente = mola(this.quente, quente, k, q); this.achata = mola(this.achata, achata, k, q); this.deita = mola(this.deita, deita, k, q); this.altura = mola(this.altura, altura, k * 1.5, q); this.vidro = mola(this.vidro, vidro, e === 'golpe' ? 40 : 10, q);
+    this.chama = mola(this.chama, chama, k, q); this.quente = mola(this.quente, quente, k, q); this.achata = mola(this.achata, achata, k, q); this.deita = mola(this.deita, deita, k, q); this.altura = mola(this.altura, altura, k * 1.5, q);
+    if (this.tipo === 'redoma') { // o vidro: [lado, altura, frente, inclina, tomba]
+      const s = Math.min(1, this.t / D.preparo * 1.8), alvo = e === 'prepara' ? [0, 1.2 * s, .35 * s, .3 * s, 0] : e === 'golpe' ? [0, 0, D.frente, 0, 0] : e === 'recupera' && this.t > .22 && this.t < D.recupera - .4 ? [1.35, .62, 1.0, 0, 1.5] : e === 'recupera' && this.t <= .22 ? [0, 0, D.frente, 0, 0] : [0, 0, 0, 0, 0];
+      const f = dt === 0 ? 1e3 : e === 'golpe' ? 45 : e === 'recupera' ? 9 : 12; for (let n = 0; n < 5; n++) this.v[n] = mola(this.v[n], alvo[n], f, q);
+    }
     this.piscar = Math.max(0, this.piscar - dt * 5); this.susto = Math.max(0, this.susto - dt * 3);
     const flut = this.tipo === 'lume' ? (this.vivo ? .55 + S(tt * 2.2) * .12 : Math.max(0, .5 - this.t * 1.5)) : 0;
     g.grupo.position.set(this.pos.x, this.altura + flut, this.pos.z); g.grupo.rotation.y = this.yaw;

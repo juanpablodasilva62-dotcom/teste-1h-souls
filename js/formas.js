@@ -76,10 +76,10 @@ export function montar(tipo) {
   const mesh = new THREE.Mesh(malha, cera()); corpo.add(mesh, olho, fogo); fogo.position.y = H;
   const animar = (i, t) => {
     corpo.scale.set(1 / Math.sqrt(i.achata), i.achata, 1 / Math.sqrt(i.achata)); corpo.rotation.x = i.deita; corpo.rotation.z = i.estado === 'dorme' ? Math.sin(t * .8) * .05 : Math.sin(t * 30) * i.susto * .2;
-    fogo.pulsar(t, i.chama, i.quente); mesh.material.emissive.setRGB(1, .5 + i.piscar * .4, .3 + i.piscar * .5); mesh.material.emissiveIntensity = i.vivo ? .1 + i.quente * .3 + i.piscar * .5 : 0;
+    fogo.pulsar(t, i.chama, i.quente); mesh.material.emissive.setRGB(1, .5 + i.piscar * .4, .3 + i.piscar * .5); mesh.material.emissiveIntensity = i.vivo ? .1 + i.quente * .3 + i.piscar * .4 + (i.estado === 'recupera' ? .16 + .1 * Math.sin(t * 12) : 0) : 0;
     olho.abrir(!i.vivo ? .12 : i.estado === 'dorme' ? .3 + .1 * Math.sin(t) : i.estado === 'nota' ? 1.6 : 1.05);
     if (vidro) {
-      const v = i.vidro; if (v >= 0) { vidro.position.set(0, v * 1.15, -v * .5); vidro.rotation.x = v * .35; } else { vidro.position.set(0, 0, v * 1.7); vidro.rotation.x = 0; }
+      const v = i.v; vidro.position.set(v[0], v[1], -v[2]); vidro.rotation.set(v[3], 0, -v[4]);
       vidro.mat.emissiveIntensity = .3 + i.piscar * 1.4; vidro.mat.opacity = .32 + i.piscar * .4;
     }
   };
