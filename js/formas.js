@@ -23,16 +23,28 @@ const torno = (pts, n = 14) => new THREE.LatheGeometry(pts.map(([x, y]) => new T
 const bola = new THREE.SphereGeometry(1, 10, 8);
 const cera = () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0 });
 const PRETO = new THREE.MeshBasicMaterial({ color: 0x241a2e });
-const geoChama = torno([[0, 0], [.1, .05], [.13, .14], [.09, .28], [.03, .42], [0, .5]], 8);
-
+export const geoChama = torno([[0, 0], [.08, .02], [.125, .09], [.13, .17], [.1, .29], [.05, .42], [.015, .52], [0, .56]], 10);
+export const tempoChama = { value: 0 };
+// borda macia + miolo claro + ponta que balança. O mesmo material serve pra uma chama ou pra cem.
+export function matChama(quente = { value: 0 }) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { t: tempoChama, quente },
+    vertexShader: `uniform float t; varying float y, f; void main(){ vec3 p=position; y=p.y/.56; mat4 m=modelMatrix;
+      #ifdef USE_INSTANCING
+      m=modelMatrix*instanceMatrix;
+      #endif
+      float s=m[3].x*3.1+m[3].z*1.7; p.x+=(sin(t*9.+s+y*4.)*.05+sin(t*15.+s*2.)*.02)*y*y; p.z+=sin(t*11.+s*1.3+y*3.)*.04*y*y; p.y*=1.+.09*sin(t*13.+s);
+      vec4 w=m*vec4(p,1.); vec3 n=normalize(mat3(m)*normal), v=normalize(cameraPosition-w.xyz); f=abs(dot(n,v)); gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform float quente; varying float y, f; void main(){ vec3 fora=mix(vec3(1.,.36,.05),vec3(1.,.08,.03),quente), meio=mix(vec3(1.,.66,.16),vec3(1.,.34,.12),quente), claro=mix(vec3(1.,.95,.72),vec3(1.,.86,.7),quente);
+      vec3 c=mix(fora,meio,smoothstep(.12,.55,f)); c=mix(c,claro,smoothstep(.5,.95,f)*(1.-smoothstep(.35,.9,y))); gl_FragColor=vec4(c,smoothstep(.0,.38,f)*(.55+.45*smoothstep(0.,.2,y)));
+      #include <colorspace_fragment>
+      }`,
+  });
+}
 export function chama(tam = 1) {
-  const g = new THREE.Group(), fora = new THREE.Mesh(geoChama, new THREE.MeshBasicMaterial({ color: 0xffa53d })), dentro = new THREE.Mesh(geoChama, new THREE.MeshBasicMaterial({ color: 0xfff3c9 }));
-  dentro.scale.setScalar(.55); dentro.position.y = .02; const h = halo(0xff9a45, 1.5, .7); h.position.y = .2; g.add(fora, dentro, h); g.scale.setScalar(tam);
-  const frio = new THREE.Color(0xffa53d), brasa = new THREE.Color(0xff3b1f);
-  g.pulsar = (t, forca, quente) => {
-    g.visible = forca > .04; const s = tam * forca; g.scale.set(s * (1 + Math.sin(t * 13) * .06), s * (1 + Math.sin(t * 17) * .1), s * (1 + Math.sin(t * 13) * .06));
-    fora.material.color.copy(frio).lerp(brasa, quente); h.material.color.copy(frio).lerp(brasa, quente * .8); h.material.opacity = .55 + quente * .4 + Math.sin(t * 21) * .05;
-  };
+  const g = new THREE.Group(), q = { value: 0 }, fogo = new THREE.Mesh(geoChama, matChama(q)), h = halo(0xff9a45, 1.5, .7); h.position.y = .2; g.add(fogo, h); g.scale.setScalar(tam);
+  const frio = new THREE.Color(0xff9038), brasa = new THREE.Color(0xff3020);
+  g.pulsar = (t, forca, quente) => { g.visible = forca > .04; g.scale.setScalar(tam * forca); q.value = quente; h.material.color.copy(frio).lerp(brasa, quente * .8); h.material.opacity = .5 + quente * .45 + Math.sin(t * 21) * .05; };
   return g;
 }
 function gotas(r, y, n, cor, topo, y1, s = 1) {

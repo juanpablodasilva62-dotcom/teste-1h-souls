@@ -15,6 +15,12 @@ export function halo(cor, tam, forca = 1) {
   s.scale.setScalar(tam); return s;
 }
 
+let sombraMat = null;
+export function sombra(r) {
+  brilho = brilho || texturaBrilho();
+  sombraMat = sombraMat || new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: brilho } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D m; varying vec2 v; void main(){ gl_FragColor=vec4(.07,.03,.12,min(.62,texture2D(m,v).a*1.5)); }' });
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), sombraMat); s.position.y = .03; s.renderOrder = 1; return s;
+}
 const MARCA_V = 'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 const MARCA_F = `
 uniform int tipo; uniform float prog, alfa, meia; uniform vec3 cor; varying vec2 v;

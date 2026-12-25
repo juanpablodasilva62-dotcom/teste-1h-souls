@@ -4,6 +4,7 @@ import { N } from './numeros.js';
 import { LUGAR } from './mundo.js';
 import { montarChefe } from './formas-chefe.js';
 import { frente, olharPara, difAng } from './inimigos.js';
+import { sombra } from './efeitos.js';
 
 const mola = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const CAUSAS_CHEFE = {
@@ -16,11 +17,11 @@ export const CAUSAS_CHEFE = {
 
 export class Chefe {
   constructor(j) {
-    this.j = j; this.tipo = 'chefe'; this.d = N.chefe; this.pos = new THREE.Vector3(); this.m = montarChefe(); j.cena.add(this.m.grupo); this.derrotada = false; this.reviver();
+    this.j = j; this.tipo = 'chefe'; this.d = N.chefe; this.pos = new THREE.Vector3(); this.m = montarChefe(); this.s = sombra(2.5); j.cena.add(this.m.grupo, this.s); this.derrotada = false; this.reviver();
   }
   reviver() {
     this.largar(); this.fase = 0; this.vida = this.d.vidas[0]; this.vivo = !this.derrotada; this.pos.set(LUGAR.arena.x, 0, LUGAR.arena.z - 6); this.yaw = Math.PI; this.altura = 0; this.ultimo = ''; this.rep = 0; this.onda = null;
-    this.a = { chama: .6, quente: 0, achata: 1, deita: 0, braco: 0, gira: 0, piscar: 0, derrete: 0 }; this.mudar(this.derrotada ? 'apagada' : 'dorme'); this.desenhar(0);
+    this.a = { chama: .6, quente: 0, achata: 1, deita: 0, braco: 0, gira: 0, baixa: 0, ergue: 0, piscar: 0, derrete: 0 }; this.mudar(this.derrotada ? 'apagada' : 'dorme'); this.desenhar(0);
   }
   get ativa() { return this.vivo && this.estado !== 'dorme'; }
   get protegido() { return ['acorda', 'derrete', 'dorme'].includes(this.estado); }
@@ -60,7 +61,7 @@ export class Chefe {
     this.passoOnda(dt);
     if (!this.vivo) return;
     const [fx, fz] = frente(this.yaw);
-    if (this.estado === 'dorme') { if (J.vivo && p.z < -20.2) { this.mudar('acorda'); this.j.aoAcordarChefe(); } return; }
+    if (this.estado === 'dorme') { if (J.vivo && p.z < -20.6 && Math.abs(p.x) < 12) { this.mudar('acorda'); this.j.aoAcordarChefe(); } return; }
     if (this.estado === 'acorda') { this.virar(alvo, 2, dt); if (this.t > 2.4) { this.mudar('anda'); this.espera = .6; } return; }
     if (this.estado === 'derrete') { this.virar(alvo, 2, dt); this.vida = D.vidas[1] * Math.min(1, this.t / 2.6); if (this.t > 2.9) { this.fase = 1; this.vida = D.vidas[1]; this.mudar('anda'); this.espera = .3; this.forcado = 'anel'; } return; }
     if (!J.vivo) { this.largar(); if (this.estado !== 'anda') this.mudar('anda'); return; }
@@ -115,15 +116,22 @@ export class Chefe {
     if (o.r > this.d.anel.ate) { o.m.soltar(); this.onda = null; }
   }
   desenhar(dt) {
-    const a = this.a, e = this.estado, q = dt || 1; let chama = 1, quente = 0, achata = 1, deita = 0, braco = 0, gira = 0; const k = this.prep ? this.t / this.prep : 0;
-    if (e === 'dorme') { chama = .5; achata = .97; } if (e === 'acorda') { chama = this.t > .8 ? 1.8 : .5; achata = this.t > .8 ? 1.08 : .97; }
-    if (e === 'derrete') { chama = 1 + this.t; quente = Math.min(1, this.t / 2); achata = 1 - .2 * Math.sin(Math.min(1, this.t / 2.6) * Math.PI); a.derrete = mola(a.derrete, 1, 1.6, q); }
-    if (e === 'prepara') { chama = 1 + k * 1.3; quente = k; if (this.golpe === 'varrida') { braco = -1.5 * Math.min(1, k * 1.6); gira = -.5; } if (this.golpe === 'salto') achata = 1 - .3 * Math.min(1, k * 1.5); if (this.golpe === 'anel') { achata = 1 + .2 * k; braco = 2.4 * k; } if (this.golpe === 'investida') deita = -.3 * k; if (this.golpe === 'tiros') deita = .18 * k; }
-    if (e === 'golpe') { chama = 2; quente = 1; if (this.golpe === 'varrida') { braco = 1.6; gira = .9; } if (this.golpe === 'salto') achata = 1.2; if (this.golpe === 'investida') deita = -.55; }
-    if (e === 'recupera') { chama = .55; achata = this.golpe === 'salto' || this.golpe === 'anel' ? .84 : .95; deita = this.golpe === 'salto' ? -.2 : -.08; }
-    if (e === 'apagada') { chama = 0; achata = .72; deita = -.12; }
-    const v = dt ? (e === 'golpe' ? 26 : 9) : 1e3; for (const [n, x] of Object.entries({ chama, quente, achata, deita, braco, gira })) a[n] = mola(a[n], x, v, q);
+    const a = this.a, e = this.estado, q = dt || 1, g = this.golpe, k = this.prep ? Math.min(1, this.t / this.prep) : 0;
+    let chama = 1, quente = 0, achata = 1, deita = -.06, braco = 0, gira = 0, baixa = 0, ergue = 0;
+    if (e === 'dorme') { chama = .5; achata = .96; deita = -.2; }
+    if (e === 'acorda') { const s = this.t > .8; chama = s ? 1.9 : .5; achata = s ? 1.1 : .96; ergue = s ? .8 : 0; deita = s ? .12 : -.2; }
+    if (e === 'derrete') { chama = 1 + this.t * .7; quente = Math.min(1, this.t / 2); achata = 1 - .22 * Math.sin(Math.min(1, this.t / 2.6) * Math.PI); ergue = Math.sin(Math.min(1, this.t / 2.6) * Math.PI); deita = .2 * ergue; a.derrete = mola(a.derrete, 1, 1.6, q); }
+    if (e === 'anda') { deita = -.1 + Math.sin(this.j.tempo * 6) * .02; achata = 1 + Math.sin(this.j.tempo * 6) * .025; }
+    if (e === 'prepara') {
+      const s = Math.min(1, k * 1.7); chama = 1 + k * 1.3; quente = k;
+      if (g === 'varrida') { braco = -1.35 * s; gira = -.55 * s; baixa = s; } if (g === 'salto') { achata = 1 - .32 * s; ergue = .3 * s; } if (g === 'anel') { achata = 1 + .16 * s; ergue = 1.4 * s; deita = .12 * s; }
+      if (g === 'investida') { deita = .16 * s; baixa = s; gira = .1; } if (g === 'tiros') { baixa = .75 * s; deita = .1 * s; }
+    }
+    if (e === 'golpe') { chama = 2; quente = 1; if (g === 'varrida') { braco = 1.3; gira = .85; baixa = 1; } if (g === 'salto') { achata = 1.22; ergue = 1; } if (g === 'investida') { deita = -.5; baixa = 1; } if (g === 'tiros') baixa = .85; if (g === 'anel') { achata = .74; ergue = -.4; } }
+    if (e === 'recupera') { chama = .55; achata = g === 'salto' || g === 'anel' ? .82 : .94; deita = g === 'salto' ? -.3 : -.16; ergue = -.25; if (g === 'varrida') { braco = 1.1; gira = .5; baixa = .9; } }
+    if (e === 'apagada') { chama = 0; achata = .74; deita = -.2; ergue = -.5; }
+    const v = dt ? (e === 'golpe' ? 26 : 9) : 1e3; for (const [n, x] of Object.entries({ chama, quente, achata, deita, braco, gira, baixa, ergue })) a[n] = mola(a[n], x, v, q);
     if (this.fase === 0 && e !== 'derrete') a.derrete = 0; a.piscar = Math.max(0, a.piscar - dt * 5);
-    this.m.grupo.position.set(this.pos.x, this.altura, this.pos.z); this.m.grupo.rotation.y = this.yaw; this.m.animar(this, this.j.tempo);
+    this.m.grupo.position.set(this.pos.x, this.altura, this.pos.z); this.m.grupo.rotation.y = this.yaw; this.m.animar(this, this.j.tempo); this.s.position.x = this.pos.x; this.s.position.z = this.pos.z; this.m.grupo.visible = this.s.visible = this.distJ() < 46;
   }
 }

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { N } from './numeros.js';
 import { montar } from './formas.js';
+import { sombra } from './efeitos.js';
 
 const S = Math.sin, K = Math.cos;
 export const frente = (yaw) => [-S(yaw), -K(yaw)];
@@ -21,7 +22,7 @@ export const CAUSAS = {
 export class Inimigo {
   constructor(j, tipo, x, z, yaw = 0) {
     this.j = j; this.tipo = tipo; this.d = N[tipo]; this.casa = { x, z, yaw };
-    this.pos = new THREE.Vector3(x, 0, z); this.m = montar(tipo); j.cena.add(this.m.grupo);
+    this.pos = new THREE.Vector3(x, 0, z); this.m = montar(tipo); this.s = sombra(this.d.raio * 1.9); j.cena.add(this.m.grupo, this.s);
     this.fase = Math.random() * 9; this.reviver();
   }
   reviver() {
@@ -149,13 +150,13 @@ export class Inimigo {
     if (e === 'prepara') { const k = this.t / D.preparo; chama = 1 + k * 1.9; quente = k; if (this.tipo === 'toco') achata = 1 - .38 * Math.min(1, k * 1.6); if (this.tipo === 'redoma') vidro = Math.min(1, k * 1.8); if (this.tipo === 'lume') achata = 1 - .12 * k; }
     if (e === 'golpe') { chama = 2.6; quente = 1; if (this.tipo === 'toco') { achata = 1.25; altura = S(this.t / D.golpe * Math.PI) * .8; deita = -.5; } if (this.tipo === 'redoma') vidro = -1; }
     if (e === 'recupera') { chama = .45; if (this.tipo === 'toco') { deita = -1.25 * Math.min(1, (D.recupera - this.t) * 4); achata = .9; } if (this.tipo === 'redoma') vidro = this.t > D.recupera - .35 ? 0 : -1; if (this.tipo === 'lume') achata = .9; }
-    if (e === 'apagado') { chama = 0; achata = Math.max(.6, 1 - this.t); vidro = this.tipo === 'redoma' ? -1 : 0; }
+    if (e === 'apagado') { chama = 0; achata = Math.max(.6, 1 - this.t); vidro = 0; }
     const k = dt === 0 ? 1e3 : 16;
     const q = dt || 1;
     this.chama = mola(this.chama, chama, k, q); this.quente = mola(this.quente, quente, k, q); this.achata = mola(this.achata, achata, k, q); this.deita = mola(this.deita, deita, k, q); this.altura = mola(this.altura, altura, k * 1.5, q); this.vidro = mola(this.vidro, vidro, e === 'golpe' ? 40 : 10, q);
     this.piscar = Math.max(0, this.piscar - dt * 5); this.susto = Math.max(0, this.susto - dt * 3);
     const flut = this.tipo === 'lume' ? (this.vivo ? .55 + S(tt * 2.2) * .12 : Math.max(0, .5 - this.t * 1.5)) : 0;
     g.grupo.position.set(this.pos.x, this.altura + flut, this.pos.z); g.grupo.rotation.y = this.yaw;
-    g.animar(this, tt);
+    g.grupo.visible = this.s.visible = this.distJ() < 34; this.s.position.x = this.pos.x; this.s.position.z = this.pos.z; if (g.grupo.visible) g.animar(this, tt);
   }
 }

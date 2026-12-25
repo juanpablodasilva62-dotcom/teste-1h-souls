@@ -50,11 +50,11 @@ j.mundo = new Mundo(cena); j.efeitos = new Efeitos(cena); j.cenario = new Cenari
 window.pavio = j;
 
 let salvo = null; try { salvo = JSON.parse(localStorage.getItem('pavio')); } catch { /* nada salvo */ }
-if (salvo?.comecou) { j.jog.peixes = salvo.peixes || 0; j.mortes = salvo.mortes || 0; j.tempoJogo = salvo.tempo || 0; Object.assign(j.visto, salvo.visto); if (salvo.grade === false) j.mundo.porBarreira('grade', false); if (salvo.vencido) { j.vencido = true; j.chefe.derrotada = true; j.chefe.reviver(); } if (salvo.naFogueira || !salvo.grade) j.jog.renascer({ x: 0, z: 4.6, yaw: 0 }); }
+if (salvo?.comecou) { j.jog.peixes = salvo.peixes || 0; j.mortes = salvo.mortes || 0; j.tempoJogo = salvo.tempo || 0; Object.assign(j.visto, salvo.visto); if (salvo.grade === false) j.mundo.porBarreira('grade', false); if (salvo.vencido) { j.vencido = true; j.chefe.derrotada = true; j.chefe.reviver(); } if (salvo.visto?.senta || !salvo.grade) j.jog.renascer({ x: 0, z: 4.6, yaw: 0 }); }
 
 function descansar() { j.jog.encher(); for (const i of j.inimigos) i.reviver(); j.efeitos.limpar(); if (!j.chefe.derrotada) j.chefe.reviver(); j.mundo.porBarreira('veu', false); }
 function comecar() { som.iniciar(); hud.painel(null); hud.mostrar(true); prenderMouse(); j.mudar('jogando'); soltarTudo(); }
-function renascer() { descansar(); j.jog.renascer({ x: 0, z: 4.8, yaw: 0 }); j.ritmo = 1; hud.chefe(null); comecar(); }
+function renascer() { descansar(); j.jog.renascer(j.visto.senta || !j.mundo.barreiras.grade ? { x: 0, z: 4.8, yaw: 0 } : LUGAR.inicio); j.ritmo = 1; hud.chefe(null); comecar(); }
 hud.$('#jogar').onclick = comecar; hud.$('#voltar').onclick = renascer; hud.$('#continuar').onclick = comecar; hud.$('#ficar').onclick = comecar;
 canvas.addEventListener('pointerdown', () => { if (!entrada.travado && !entrada.livre && ['jogando', 'pescando', 'sentado'].includes(j.estado)) prenderMouse(); });
 ligarEntrada(canvas);
@@ -63,7 +63,7 @@ entrada.aoSoltarMouse = pausar; document.addEventListener('visibilitychange', ()
 
 function interagir() {
   const p = j.jog.pos, F = LUGAR.fogueira, usa = entrada.novas.has('KeyE'); let algo = null; const luta = j.inimigos.some((i) => i.vivo && ['persegue', 'prepara', 'golpe'].includes(i.estado) && i.distJ() < 12);
-  if (Math.hypot(p.x - F.x, p.z - F.z) < 2.6 && !luta) algo = ['descansar', () => { j.mudar('sentado'); j.visto.senta = true; descansar(); som.descanso(); hud.tirarTodos(); hud.aviso('', 'Vela cheia, chá quente. As outras velas acenderam de novo.', 4); j.salvar(); }];
+  if (Math.hypot(p.x - F.x, p.z - F.z) < 3.1 && !luta) algo = ['descansar', () => { j.mudar('sentado'); j.visto.senta = true; descansar(); som.descanso(); hud.tirarTodos(); hud.aviso('', 'Vela cheia, chá quente. As outras velas acenderam de novo.', 4); j.salvar(); }];
   else if (p.x < -20.6 && p.x > -24 && Math.abs(p.z - 2) < 1.4) algo = ['pescar', () => j.pesca.comecar()];
   else if (j.mundo.barreiras.grade && Math.abs(p.x) < 2.6 && p.z < -8 && p.z > -11) algo = ['levantar a grade', () => { j.mundo.porBarreira('grade', false); som.alavanca(); hud.aviso('', 'Atalho aberto: a fogueira fica logo ali.', 4); j.salvar(); }];
   else if (j.mundo.barreiras.grade && Math.abs(p.x) < 2.6 && p.z > -8 && p.z < -5.6) { if (!j.avisoGrade || j.tempo - j.avisoGrade > 6) { j.avisoGrade = j.tempo; hud.aviso('', 'A grade só abre pelo outro lado.', 2.5); } }
@@ -95,7 +95,7 @@ function passo(dtReal) {
     j.jog.olhar(dtReal); if (dt > 0) { j.jog.atualizar(dt); } interagir(); if (j.estado === 'jogando') licoes(dtReal);
   } else if (j.estado === 'sentado') { j.jog.olhar(dtReal); const T = entrada.teclas; if (j.tEstado > .6) hud.pedir('levanta', TECLA.e, 'levantar'); if (j.tEstado > .6 && (entrada.novas.has('KeyE') || T.has('KeyW') || T.has('KeyA') || T.has('KeyS') || T.has('KeyD'))) { hud.tirar('levanta'); j.mudar('jogando'); } }
   else if (j.estado === 'pescando') j.pesca.atualizar(dtReal);
-  else if (j.estado === 'morto') { const J = j.jog, a = j.assassino; if (a) { J.yaw += difAng(olharPara(J.pos.x, J.pos.z, a.pos.x, a.pos.z), J.yaw) * Math.min(1, dtReal * 3); J.pitch += (.28 - J.pitch) * Math.min(1, dtReal * 3); } if (j.tEstado > 1.5 && hud.$('#morte').hidden) { hud.$('#porque').textContent = j.causa.titulo; hud.$('#como').textContent = j.causa.dica; hud.painel('morte'); soltarMouse(); } if (j.tEstado > 2 && (entrada.novas.has('Space') || entrada.novas.has('Enter') || entrada.novas.has('KeyE'))) renascer(); }
+  else if (j.estado === 'morto') { const J = j.jog, a = j.assassino; if (a) { J.yaw += difAng(olharPara(J.pos.x, J.pos.z, a.pos.x, a.pos.z), J.yaw) * Math.min(1, dtReal * 3); J.pitch += (.28 - J.pitch) * Math.min(1, dtReal * 3); } if (j.tEstado > 1.5 && hud.$('#morte').hidden) { hud.$('#porque').textContent = j.causa.titulo; hud.$('#como').textContent = j.causa.dica; hud.$('#voltar').textContent = j.visto.senta || !j.mundo.barreiras.grade ? 'Voltar pra fogueira' : 'Acender de novo'; hud.painel('morte'); soltarMouse(); } if (j.tEstado > 2 && (entrada.novas.has('Space') || entrada.novas.has('Enter') || entrada.novas.has('KeyE'))) renascer(); }
   if (dt > 0 && j.estado !== 'fim') {
     tNav -= dt; if (tNav <= 0) { tNav = .25; j.mundo.espalhar(j.jog.pos.x, j.jog.pos.z); }
     if (j.estado !== 'sentado') { for (const i of j.inimigos) i.atualizar(dt); j.chefe.atualizar(dt); bolas(dt); }
@@ -106,8 +106,9 @@ function passo(dtReal) {
 let larg = 0, alt = 0, escala = 1;
 function medir() { larg = innerWidth; alt = innerHeight; rend.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5) * escala); rend.setSize(larg, alt, false); j.jog.cam.aspect = j.jog.camMao.aspect = larg / alt; j.jog.cam.updateProjectionMatrix(); j.jog.camMao.updateProjectionMatrix(); }
 addEventListener('resize', medir); medir();
+function animar(dt) { const J = j.jog; J.desenhar(dt, j.tempo); for (const i of j.inimigos) i.desenhar(dt); j.chefe.desenhar(dt); j.efeitos.atualizar(dt); j.cenario.atualizar(j.tempo, dt, J.cam, rend.domElement.height); }
 function desenhar(dt) {
-  const J = j.jog; J.desenhar(dt, j.tempo); for (const i of j.inimigos) i.desenhar(dt); j.chefe.desenhar(dt); j.efeitos.atualizar(dt); j.cenario.atualizar(j.tempo, dt, J.cam);
+  const J = j.jog; animar(dt);
   if (j.estado === 'titulo') { J.cam.position.set(Math.sin(j.tempo * .1) * .5, 1.5, 8.6); J.cam.rotation.set(.12, Math.sin(j.tempo * .13) * .06, 0); }
   hud.vida(J.vida, J.vidaMax); hud.folego(J.folego, N.jogador.folegoMax); hud.cha(J.cha, N.cha.quantidade); hud.vinheta(Math.max(J.dor * .9, J.vivo && J.vida < J.vidaMax * .3 ? .3 : 0)); hud.chefe(j.chefe.ativa && J.vivo ? j.chefe : null);
   j.cenario.cortina.visible = !j.vencido;
@@ -115,5 +116,5 @@ function desenhar(dt) {
 }
 let ant = 0, acum = 0; const PASSO = 1 / 60;
 function quadro(t) { requestAnimationFrame(quadro); if (j.manual) return; const dt = Math.min(.1, (t - ant) / 1000 || 0); ant = t; acum += dt; let n = 0; while (acum >= PASSO && n < 6) { passo(PASSO); acum -= PASSO; n++; } if (n === 6) acum = 0; desenhar(dt * j.ritmo || dt); }
-j.passo = passo; j.desenhar = desenhar; j.rend = rend; j.entrada = entrada;
+j.passo = passo; j.desenhar = desenhar; j.animar = animar; j.rend = rend; j.entrada = entrada;
 hud.mostrar(false); requestAnimationFrame(quadro);
