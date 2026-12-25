@@ -22,7 +22,7 @@ const em = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0, rx = 0, rz = 0) => new TH
 const torno = (pts, n = 14) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n);
 const bola = new THREE.SphereGeometry(1, 10, 8);
 const cera = () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0 });
-const PRETO = new THREE.MeshBasicMaterial({ color: 0x241a2e });
+const PRETO = new THREE.MeshBasicMaterial({ vertexColors: true });
 export const geoChama = torno([[0, 0], [.08, .02], [.125, .09], [.13, .17], [.1, .29], [.05, .42], [.015, .52], [0, .56]], 10);
 export const tempoChama = { value: 0 };
 // borda macia + miolo claro + ponta que balança. O mesmo material serve pra uma chama ou pra cem.
@@ -48,10 +48,12 @@ export function chama(tam = 1) {
   return g;
 }
 function gotas(r, y, n, cor, topo, y1, s = 1) {
-  const l = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + i, h = (.12 + (i * 37 % 10) / 10 * .28) * s; l.push({ g: bola, m: em(Math.cos(a) * r, y - h * .6, Math.sin(a) * r, .075 * s, h, .075 * s), cor, topo, y0: 0, y1 }); } return l;
+  const l = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + i, h = Math.min((.12 + (i * 37 % 10) / 10 * .28) * s, Math.sin(a) < -.6 ? .13 * s : 9); l.push({ g: bola, m: em(Math.cos(a) * r, y - h * .6, Math.sin(a) * r, .075 * s, h, .075 * s), cor, topo, y0: 0, y1 }); } return l;
 }
+let olho1 = null; // pupila com um brilho
 export function olhos(x, y, z, r) {
-  const g = new THREE.Group(); for (const s of [-1, 1]) { const o = new THREE.Mesh(bola, PRETO); o.position.set(s * x, y, -z); o.scale.set(r, r, r * .5); g.add(o); }
+  olho1 ??= juntar([{ g: bola, cor: 0x241a2e }, { g: bola, m: em(-.3, .38, -.78, .3, .3, .3), cor: 0xffffff }]);
+  const g = new THREE.Group(); for (const s of [-1, 1]) { const o = new THREE.Mesh(olho1, PRETO); o.position.set(s * x, y, -z); o.scale.set(r, r, r * .5); g.add(o); }
   g.abrir = (q) => { for (const o of g.children) o.scale.y = r * q; }; return g;
 }
 const vidroMat = () => new THREE.MeshLambertMaterial({ color: 0xbfe6ff, transparent: true, opacity: .34, emissive: 0x6fb4e8, emissiveIntensity: .35, side: THREE.DoubleSide, depthWrite: false });
