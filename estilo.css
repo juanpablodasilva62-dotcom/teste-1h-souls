@@ -6,6 +6,7 @@ html, body { height: 100%; overflow: hidden; background: var(--noite); color: va
 [hidden] { display: none !important; }
 #tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
 body.jogando { cursor: none; }
+body:not(.jogando) :is(#aviso, #pedidos, #mira, #dano, #chefe) { visibility: hidden; }
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px #1b1030cc; }
 #mira { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff3d9b0; }
 #vela { position: absolute; left: max(26px, env(safe-area-inset-left)); bottom: 26px; width: 38px; height: 150px; border-radius: 7px 7px 4px 4px; background: #1b1030a8; transition: height .6s; }
@@ -36,14 +37,13 @@ kbd.rato { padding: 0 8px; } kbd svg { width: 20px; height: 28px; }
 .painel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; background: #2a1d40b8; animation: surge .5s; }
 @keyframes surge { from { opacity: 0; } }
 .painel h1 { font: 600 clamp(96px, 19vw, 190px)/.8 'Grenze Gotisch', Grenze, serif; color: #fff1cf; } .painel h2 { font: 600 clamp(50px, 8vw, 82px)/1 'Grenze Gotisch', Grenze, serif; color: #fff1cf; }
-.painel p { max-width: 580px; font-size: 25px; } #porque { font-size: 29px; } #como { color: #ffd08a; }
+.painel p { max-width: 580px; font-size: 25px; text-wrap: balance; } #porque { font-size: 29px; } #como { color: #ffd08a; }
 .painel button { margin-top: 10px; min-height: 58px; padding: 10px 34px; border: 0; border-radius: 12px; background: var(--ambar); color: var(--noite); font: 500 27px/1 Grenze, serif; box-shadow: 0 5px 0 #b0601c; cursor: pointer; }
 .painel button:hover, .painel button:focus-visible { background: #ffc06a; outline: 3px solid #fff1cf; outline-offset: 3px; }
-#titulo .botoes { margin-top: 0; }
 .botoes { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
 .painel button.leve { background: #4a3563; color: var(--cera); box-shadow: 0 5px 0 #1b1030; } .painel button.leve:hover, .painel button.leve:focus-visible { background: #5f4680; }
 #ajuste { display: flex; align-items: center; gap: 14px; } #ajuste input { width: 240px; height: 32px; accent-color: var(--ambar); }
-#titulo { justify-content: flex-end; padding-bottom: 9vh; background: none; text-shadow: 0 2px 10px #1b1030; } #morte { background: #1b1030d8; } #fim { background: #1b103070; }
-#teclas { list-style: none; padding: 0; display: grid; grid-template-columns: auto auto; gap: 12px 22px; text-align: left; } #teclas li { display: contents; } #teclas span { display: flex; gap: 5px; justify-content: flex-end; }
+#titulo { align-items: flex-start; text-align: left; padding-left: max(8vw, 32px); background: linear-gradient(90deg, #2a1d40a0, #2a1d4000 62%); text-shadow: 0 2px 10px #1b1030; } #titulo .botoes { justify-content: flex-start; margin-top: 8px; } #morte { background: #1b1030d8; } #fim { background: #1b103070; }
+#teclas { list-style: none; padding: 0; display: grid; grid-template-columns: auto auto; gap: 12px 22px; align-items: center; text-align: left; } #teclas li { display: contents; } #teclas span { display: flex; gap: 5px; justify-content: flex-end; }
 #erro { position: fixed; inset: auto 0 0; padding: 14px; background: #7d2f4e; font-size: 18px; }
 @media (max-height: 520px) { #vela { transform: scale(.75); transform-origin: 0 100%; } #aviso { top: 8%; } .painel { gap: 10px; } .painel p { font-size: 20px; } }

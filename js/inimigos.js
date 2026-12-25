@@ -54,6 +54,9 @@ export class Inimigo {
     const M = this.j.mundo; let dx = x - this.pos.x, dz = z - this.pos.z; const d = Math.hypot(dx, dz) || 1;
     let dir = { x: dx / d, z: dz / d };
     if (!M.passagem(this.pos.x, this.pos.z, x, z)) { const g = M.descida(this.pos.x, this.pos.z); if (g) dir = g; }
+    if (this.parado > .2) { // empacou numa quina: contorna, trocando de lado se não resolver
+      const s = Math.floor(this.parado / 1.2 + this.fase) % 2 ? .87 : -.87; dir = { x: dir.x * .5 - dir.z * s, z: dir.x * s + dir.z * .5 };
+    }
     this.virar(Math.atan2(-dir.x, -dir.z), 7, dt);
     const andou = this.mover(dir.x, dir.z, vel, dt);
     this.parado = andou < vel * dt * .25 ? this.parado + dt : 0;
@@ -127,7 +130,7 @@ export class Inimigo {
     const D = this.d, J = this.j.jog, p = J.pos, [fx, fz] = frente(this.yaw);
     if (this.tipo === 'toco') {
       this.mover(fx, fz, D.salto / D.golpe, dt);
-      if (!this.feito && this.distJ() < D.raio + .55) { this.feito = true; J.levarDano(D.dano, this.pos, CAUSAS.toco, this); }
+      if (!this.feito && this.distJ() < D.raio + .55) { this.feito = true; if (J.levarDano(D.dano, this.pos, CAUSAS.toco, this) === 'acertou') this.t = D.golpe + .001; } // acertou: para ali, não sai empurrando
     } else if (!this.feito && this.t >= D.golpe) {
       this.feito = true;
       if (this.tipo === 'redoma') {

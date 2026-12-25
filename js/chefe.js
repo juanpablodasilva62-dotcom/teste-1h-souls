@@ -100,7 +100,7 @@ export class Chefe {
         this.onda = { m: this.j.efeitos.marca('onda', 0xff6a3c), r: 1.2, x: this.pos.x, z: this.pos.z, pegou: false }; this.j.som.impacto(); this.j.tremer(.4, this.pos.x, this.pos.z); this.fim();
       } else if (this.golpe === 'investida') {
         const v = G.distancia / G.golpe; this.mover(fx, fz, v, dt);
-        if (!this.feito && d < D.raio + .65) { this.feito = true; J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.investida, this); }
+        if (!this.feito && d < D.raio + .65) { this.feito = true; if (J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.investida, this) === 'acertou') this.t = G.golpe + .001; } // acertou: freia, não arrasta
         if (this.t > G.golpe) { if (f && !this.segunda) { this.segunda = true; this.largarMarca(); this.comecar('investida', true); } else { this.segunda = false; this.fim(); } }
       }
       return;

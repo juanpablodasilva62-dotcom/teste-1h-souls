@@ -86,6 +86,7 @@ function dormir(k) { j.sono = k; j.cenario.dormir(k); ceuLuz.intensity = 2.1 - k
 
 // ---------- descanso, morte, menus
 function descansar() { j.jog.encher(); j.efeitos.limpar(); if (!j.vencido) { for (const i of j.inimigos) i.reviver(); j.chefe.reviver(); } j.mundo.porBarreira('veu', false); }
+function continuar() { const e = j.voltaPra || 'jogando'; jogar(); if (e !== 'jogando') { j.mudar(e); j.tEstado = 1; } j.voltaPra = null; }
 function jogar() { som.iniciar(); hud.painel(null); hud.mostrar(true); prenderMouse(); j.mudar('jogando'); soltarTudo(); }
 function entrar() {
   if (/Android/i.test(navigator.userAgent) && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
@@ -96,12 +97,13 @@ function renascer() {
 }
 function doZero() { j.salvar = () => {}; try { localStorage.removeItem('pavio'); } catch { /* nada */ } location.reload(); }
 function pausar() {
-  if (j.estado !== 'jogando') return; j.mudar('pausa'); const V = j.visto, l = [[TECLA.wasd, 'andar'], [TECLA.mouse, 'olhar']];
+  if (!['jogando', 'sentado', 'pescando'].includes(j.estado)) return; j.voltaPra = j.estado; j.mudar('pausa'); const V = j.visto, l = [[TECLA.wasd, 'andar'], [TECLA.mouse, 'olhar']];
   if (V.golpe) l.push([TECLA.clique, 'golpear']); if (V.desvio) l.push([TECLA.espaco, 'desviar']); if (j.tomouCha) l.push([TECLA.q, 'tomar chá']); if (V.senta) l.push([TECLA.e, 'usar']);
   $('#teclas').innerHTML = l.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join(''); hud.painel('pausa'); soltarMouse();
 }
-$('#jogar').onclick = entrar; $('#voltar').onclick = renascer; $('#continuar').onclick = jogar; $('#ficar').onclick = jogar; $('#zerar').onclick = $('#outra').onclick = doZero;
+$('#jogar').onclick = entrar; $('#voltar').onclick = renascer; $('#continuar').onclick = continuar; $('#ficar').onclick = jogar; $('#zerar').onclick = $('#outra').onclick = doZero;
 $('#zerar').hidden = !salvo; if (salvo) $('#jogar').textContent = 'Continuar';
+$('#semmouse').hidden = matchMedia('(any-pointer: fine)').matches; // tablet sem mouse ligado: avisa antes de entrar
 $('#som').onclick = () => { som.calar(!som.mudo); $('#som').textContent = som.mudo ? 'Ligar o som' : 'Desligar o som'; };
 $('#cheia').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
 const sens = $('#sens'); try { sens.value = localStorage.getItem('pavio-mouse') || 1; } catch { /* padrão */ }
@@ -184,13 +186,13 @@ function ambiente(dt) {
 let tNav = 0;
 function passo(real) {
   const novas = entrada.novas; let dt = real * j.ritmo; if (j.pausaGolpe > 0) { j.pausaGolpe -= real; dt = 0; }
-  if (['titulo', 'pausa', 'fim'].includes(j.estado)) { j.tempo += real; if (j.estado === 'pausa' && novas.has('KeyP')) jogar(); if (j.estado === 'fim') ambiente(real); limparQuadro(); return; }
+  if (['titulo', 'pausa', 'fim'].includes(j.estado)) { j.tempo += real; if (j.estado === 'pausa' && novas.has('KeyP')) continuar(); if (j.estado === 'fim') ambiente(real); limparQuadro(); return; }
   j.tempo += dt; j.tEstado += real; j.tempoJogo += real;
+  if (['jogando', 'sentado', 'pescando'].includes(j.estado) && (novas.has('KeyP') || (novas.has('Escape') && !entrada.travado))) { limparQuadro(); return pausar(); }
   if (j.estado === 'jogando') {
-    if (novas.has('KeyP') || (novas.has('Escape') && !entrada.travado)) { limparQuadro(); return pausar(); }
     j.jog.olhar(real); if (dt > 0) j.jog.atualizar(dt); if (j.estado === 'jogando') interagir(); if (j.estado === 'jogando') licoes(real);
   } else if (j.estado === 'sentado') {
-    j.jog.olhar(real); if (j.tEstado > .6) { hud.pedir('levanta', TECLA.e, 'levantar'); if (['KeyE', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].some((k) => novas.has(k))) { hud.tirar('levanta'); j.mudar('jogando'); } }
+    j.jog.olhar(real); if (j.tEstado > .6) { hud.pedir('levanta', TECLA.e, 'levantar'); hud.pedir('pausa', TECLA.p, 'pausa e ajustes'); if (['KeyE', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].some((k) => novas.has(k))) { hud.tirarTodos(); j.mudar('jogando'); } }
   } else if (j.estado === 'pescando') j.pesca.atualizar(real);
   else if (j.estado === 'morto') { // a câmera vira pra quem te apagou, pra você entender
     const J = j.jog, a = j.assassino, k = Math.min(1, real * 3); if (a) { J.yaw += difAng(olharPara(J.pos.x, J.pos.z, a.pos.x, a.pos.z), J.yaw) * k; J.pitch += (.22 - J.pitch) * k; }
@@ -221,7 +223,7 @@ function animar(dt) {
 }
 function desenhar(dt) {
   const J = j.jog; animar(dt);
-  if (j.estado === 'titulo') { J.cam.position.set(Math.sin(j.tempo * .1) * .5, 1.45, 8.6); J.cam.rotation.set(.14, Math.sin(j.tempo * .13) * .06, 0); }
+  if (j.estado === 'titulo') { J.cam.position.set(-.6 + Math.sin(j.tempo * .1) * .4, 1.35, 8.2); J.cam.rotation.set(.1, .36 + Math.sin(j.tempo * .13) * .05, 0); }
   hud.vida(J.vida, J.vidaMax); hud.folego(J.folego, N.jogador.folegoMax); hud.cha(J.cha, N.cha.quantidade);
   hud.vinheta(Math.max(J.dor * .9, J.vivo && J.vida < J.vidaMax * .3 ? .3 : 0)); hud.chefe(j.chefe.ativa && J.vivo ? j.chefe : null);
   j.cenario.cortina.visible = !j.vencido;

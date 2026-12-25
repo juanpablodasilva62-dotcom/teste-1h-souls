@@ -50,10 +50,10 @@ export const N = {
   reacao: 0.38,                // do "te vi" até começar a agir
 
   chefe: {
-    nome: 'Estearina, a insone', raio: 1.25, vidas: [270, 290],
+    nome: 'Estearina, a insone', raio: 1.25, vidas: [300, 330],
     velocidade: [2.5, 3.5],
     danoRebatido: 26,
-    pausa: [[0.7, 1.3], [0.45, 0.9]],
+    pausa: [[0.6, 1.1], [0.3, 0.7]],
     varrida: { dano: 30, preparo: 1.0, raio: 5.0, meia: 1.25, recupera: 1.25 },
     salto: { dano: 36, preparo: 1.2, raio: 3.3, recupera: 1.8 },
     tiros: { dano: 20, preparo: 0.85, vezes: [3, 5], intervalo: 0.6, recupera: 1.2, fogo: 9 },

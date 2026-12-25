@@ -8,8 +8,8 @@ const BAIXO = [0, 0, 3, 0, 3, 4, 0, 4, 0, 5, 3, 0, 3, 4, 0, 0];
 const MENOR = [0, 2, 3, 5, 7, 8, 11], MAIOR = [0, 2, 4, 5, 7, 9, 11];
 const hz = (grau, escala, oitava = 0) => 440 * 2 ** ((62 + escala[((grau % 7) + 7) % 7] + 12 * (Math.floor(grau / 7) + oitava) - 69) / 12);
 const MODOS = {
-  silencio: { bpm: 80, vol: 0 }, ruina: { bpm: 66, vol: .5, escala: MENOR }, lago: { bpm: 88, vol: .75, escala: MAIOR }, luta: { bpm: 112, vol: .5, escala: MENOR },
-  chefe1: { bpm: 144, vol: .72, escala: MENOR }, chefe2: { bpm: 176, vol: .8, escala: MENOR }, fim: { bpm: 70, vol: .9, escala: MAIOR },
+  silencio: { bpm: 80, vol: 0 }, ruina: { bpm: 66, vol: .75, escala: MENOR }, lago: { bpm: 88, vol: 1, escala: MAIOR }, luta: { bpm: 112, vol: .75, escala: MENOR },
+  chefe1: { bpm: 144, vol: .8, escala: MENOR }, chefe2: { bpm: 176, vol: .88, escala: MENOR }, fim: { bpm: 70, vol: 1.1, escala: MAIOR },
 };
 let modo = 'silencio', querer = 'silencio', desde = 0, prox = 0, batida = 0, camadas = null;
 
@@ -18,7 +18,7 @@ export const som = {
   iniciar() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    ctx = new A(); const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -16; saida = ctx.createGain(); saida.gain.value = this.mudo ? 0 : .7; saida.connect(cp); cp.connect(ctx.destination);
+    ctx = new A(); const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -16; saida = ctx.createGain(); saida.gain.value = this.mudo ? 0 : .95; saida.connect(cp); cp.connect(ctx.destination);
     efeito = ctx.createGain(); efeito.gain.value = .9; efeito.connect(saida); musica = ctx.createGain(); musica.gain.value = 0; musica.connect(saida);
     eco = ctx.createDelay(1); eco.delayTime.value = .34; const volta = ctx.createGain(), corta = ctx.createBiquadFilter(); volta.gain.value = .38; corta.type = 'lowpass'; corta.frequency.value = 2200; eco.connect(corta); corta.connect(volta); volta.connect(eco); corta.connect(saida);
     ruido = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -26,7 +26,7 @@ export const som = {
     const camada = (tipo, f, q) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; s.loop = true; fl.type = tipo; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(saida); s.start(0, Math.random()); return { g: g.gain, f: fl.frequency }; };
     camadas = { vento: camada('lowpass', 320, .6), fogo: camada('bandpass', 520, .7), agua: camada('lowpass', 620, 1.2) };
   },
-  calar(v) { this.mudo = v; if (saida) saida.gain.setTargetAtTime(v ? 0 : .7, ctx.currentTime, .05); },
+  calar(v) { this.mudo = v; if (saida) saida.gain.setTargetAtTime(v ? 0 : .95, ctx.currentTime, .05); },
   tom(f, dur, { tipo = 'sine', vol = .2, ate = f, atraso = 0, ataque = .005, em = efeito, comEco = 0 } = {}) {
     if (!ctx) return; const t = ctx.currentTime + Math.max(0, atraso), o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (ate !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dur);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(em); if (comEco) { const e = ctx.createGain(); e.gain.value = comEco; g.connect(e); e.connect(eco); } o.start(t); o.stop(t + dur + .05);
@@ -43,20 +43,20 @@ export const som = {
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.14, dur * .4)); g.gain.setValueAtTime(vol * .9, t + dur * .75); g.gain.linearRampToValueAtTime(.0001, t + dur + .2); fl.connect(g); g.connect(musica); const e = ctx.createGain(); e.gain.value = .35; g.connect(e); e.connect(eco); v.start(t); v.stop(t + dur + .3);
   },
   // efeitos
-  golpe(n = 0) { this.chiado(.2, { f: 600 + n * 120, ate: 2600, q: 1.3, vol: .26, ataque: .05 }); },
+  golpe(n = 0) { this.chiado(.2, { f: 600 + n * 120, ate: 2600, q: 1.3, vol: .5, ataque: .05 }); },
   acerto(forte) { this.chiado(.12, { f: 1100, ate: 200, vol: .55, tipo: 'lowpass' }); this.tom(forte ? 150 : 190, .18, { ate: 66, vol: .45, tipo: 'triangle' }); this.tom(1319, .5, { vol: .06, comEco: .4 }); if (forte) this.tom(1976, .6, { vol: .05, comEco: .4 }); },
   vidro() { for (const [f, v] of [[2350, .15], [3170, .1], [4230, .06]]) this.tom(f, .55, { vol: v, tipo: 'triangle', comEco: .3 }); },
   rebate() { this.tom(520, .25, { ate: 1560, vol: .28, tipo: 'triangle', comEco: .4 }); this.chiado(.22, { f: 1800, ate: 5200, vol: .22 }); },
-  desvio() { this.chiado(.3, { f: 350, ate: 1500, vol: .22, ataque: .07 }); },
-  passo(chao) { if (chao === 'grama') this.chiado(.1, { f: 1800 + Math.random() * 500, ate: 900, vol: .045, q: .8 }); else if (chao === 'madeira') { this.tom(150 + Math.random() * 30, .09, { ate: 90, vol: .16, tipo: 'triangle' }); this.chiado(.04, { f: 700, vol: .08 }); } else this.chiado(.075, { f: 300 + Math.random() * 160, ate: 160, vol: .15, tipo: 'lowpass' }); },
+  desvio() { this.chiado(.3, { f: 350, ate: 1500, vol: .5, ataque: .07 }); },
+  passo(chao) { if (chao === 'grama') this.chiado(.1, { f: 1800 + Math.random() * 500, ate: 900, vol: .1, q: .8 }); else if (chao === 'madeira') { this.tom(150 + Math.random() * 30, .09, { ate: 90, vol: .16, tipo: 'triangle' }); this.chiado(.04, { f: 700, vol: .08 }); } else this.chiado(.075, { f: 300 + Math.random() * 160, ate: 160, vol: .34, tipo: 'lowpass' }); },
   nota(tipo) { const f = { toco: 330, redoma: 247, lume: 494 }[tipo] || 330; this.tom(f, .13, { vol: .2, tipo: 'triangle' }); this.tom(f * 1.5, .26, { vol: .2, tipo: 'triangle', atraso: .1, comEco: .3 }); },
-  aviso(dur, tipo) { const f = { toco: 220, redoma: 165, lume: 330, chefe: 98 }[tipo] || 200; this.tom(f, dur, { ate: f * 2.7, vol: .12, tipo: 'sawtooth', ataque: dur * .7 }); this.chiado(dur, { f: 500, ate: 3600, vol: .09, ataque: dur * .8, q: 2 }); },
+  aviso(dur, tipo) { const f = { toco: 220, redoma: 165, lume: 330, chefe: 98 }[tipo] || 200; this.tom(f, dur, { ate: f * 2.7, vol: .2, tipo: 'sawtooth', ataque: dur * .7 }); this.chiado(dur, { f: 500, ate: 3600, vol: .2, ataque: dur * .8, q: 2 }); },
   soltar(tipo) { this.chiado(.28, { f: 2200, ate: 260, vol: tipo === 'chefe' ? .42 : .26 }); },
   cuspe() { this.tom(420, .2, { ate: 160, vol: .18, tipo: 'triangle' }); this.chiado(.24, { f: 900, ate: 2400, vol: .14 }); },
   baque() { this.tom(120, .18, { ate: 55, vol: .34 }); this.chiado(.1, { f: 400, ate: 120, vol: .2, tipo: 'lowpass' }); },
   impacto() { this.tom(82, .55, { ate: 32, vol: .7 }); this.chiado(.45, { f: 700, ate: 80, vol: .55, tipo: 'lowpass' }); },
   dano() { this.tom(170, .3, { ate: 55, vol: .3, tipo: 'square' }); this.chiado(.22, { f: 700, ate: 160, vol: .4, tipo: 'lowpass' }); },
-  apagar() { this.chiado(.8, { f: 4200, ate: 700, vol: .2, ataque: .02 }); this.tom(587, .5, { vol: .09, atraso: .08, comEco: .5 }); this.tom(440, .6, { vol: .09, atraso: .2, comEco: .5 }); this.tom(294, 1.1, { vol: .1, atraso: .34, comEco: .5 }); },
+  apagar() { this.chiado(.8, { f: 4200, ate: 700, vol: .36, ataque: .02 }); this.tom(587, .5, { vol: .14, atraso: .08, comEco: .5 }); this.tom(440, .6, { vol: .14, atraso: .2, comEco: .5 }); this.tom(294, 1.1, { vol: .16, atraso: .34, comEco: .5 }); },
   apagarChefe() { this.chiado(3, { f: 4400, ate: 260, vol: .32, ataque: .05 }); this.tom(73, 2.6, { ate: 36, vol: .5 }); },
   derrete() { this.tom(60, 2.5, { ate: 260, vol: .26, tipo: 'sawtooth', ataque: 1.8 }); this.chiado(2.6, { f: 260, ate: 2600, vol: .26, ataque: 1.8 }); },
   acorda() { this.tom(65, 1.8, { ate: 98, vol: .4, tipo: 'sawtooth', ataque: .5 }); this.tom(1175, 1.4, { vol: .08, atraso: .8, comEco: .8 }); this.tom(1109, 1.6, { vol: .08, atraso: .95, comEco: .8 }); },
