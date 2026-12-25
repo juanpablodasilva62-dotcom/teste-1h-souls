@@ -187,7 +187,7 @@ function ambiente(dt) {
   }
 }
 
-// ---------- um passo de jogo (sempre 1/60 s, em qualquer aparelho)
+// ---------- um passo de jogo (fatias de no máximo 1/50 s)
 let tNav = 0;
 function passo(real) {
   const novas = entrada.novas; let dt = real * j.ritmo; if (j.pausaGolpe > 0) { j.pausaGolpe -= real; dt = 0; }
@@ -234,11 +234,11 @@ function desenhar(dt) {
   j.cenario.cortina.visible = !j.vencido;
   rend.clear(); rend.render(cena, J.cam); if (j.estado !== 'titulo') { rend.clearDepth(); rend.render(J.cenaMao, J.camMao); }
 }
-const PASSO = 1 / 60; let ant = 0, acum = 0;
-function quadro(t) {
+let ant = 0;
+function quadro(t) { // simula exatamente o tempo que passou, em fatias curtas: liso em tela de 60, 90 ou 120 Hz
   requestAnimationFrame(quadro); if (j.manual) return;
-  let dt = Math.min(.1, (t - ant) / 1000 || 0); ant = t; ajustar(dt); if (Math.abs(dt - PASSO) < .003) dt = PASSO;
-  acum += dt; let n = 0; while (acum >= PASSO - 1e-6 && n < 6) { passo(PASSO); acum -= PASSO; n++; } if (n === 6) acum = 0;
+  const dt = Math.max(.001, Math.min(.1, (t - ant) / 1000 || 0)), n = Math.ceil(dt * 50); ant = t; ajustar(dt);
+  for (let i = 0; i < n; i++) passo(dt / n);
   desenhar(j.estado === 'jogando' || j.estado === 'morto' ? dt * j.ritmo : dt);
 }
 Object.assign(j, { passo, desenhar, animar, rend, entrada, dormir });
