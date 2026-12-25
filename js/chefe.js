@@ -48,7 +48,7 @@ export class Chefe {
     for (const [n, p] of lista) { s -= p; if (s <= 0) { this.rep = n === this.ultimo ? this.rep + 1 : 0; this.ultimo = n; return n; } } return lista[0][0];
   }
   comecar(nome, curto = false) {
-    this.golpe = nome; this.g = this.d[nome]; this.prep = curto ? this.g.segundo : this.g.preparo * (this.fase ? .88 : 1); this.mudar('prepara'); this.n = 0; this.j.som.aviso(this.prep, 'chefe');
+    this.golpe = nome; this.g = this.d[nome]; this.prep = curto ? this.g.segundo : this.g.preparo * (this.fase ? .88 : 1); this.mudar('prepara'); this.n = 0; this.j.som.aviso(this.prep, 'chefe', this.j.lado(this));
     const E = this.j.efeitos, cor = 0xff5a3c;
     if (nome === 'varrida') { this.marca = E.marca('leque', cor); this.marca.u.meia.value = this.g.meia; }
     if (nome === 'salto') { this.marca = E.marca('circulo', cor); this.alvo = { x: this.j.jog.pos.x, z: this.j.jog.pos.z }; }

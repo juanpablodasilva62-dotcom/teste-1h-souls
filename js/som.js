@@ -50,7 +50,9 @@ export const som = {
   desvio() { this.chiado(.3, { f: 350, ate: 1500, vol: .5, ataque: .07 }); },
   passo(chao) { if (chao === 'grama') this.chiado(.1, { f: 1800 + Math.random() * 500, ate: 900, vol: .1, q: .8 }); else if (chao === 'madeira') { this.tom(150 + Math.random() * 30, .09, { ate: 90, vol: .16, tipo: 'triangle' }); this.chiado(.04, { f: 700, vol: .08 }); } else this.chiado(.075, { f: 300 + Math.random() * 160, ate: 160, vol: .34, tipo: 'lowpass' }); },
   nota(tipo) { const f = { toco: 330, redoma: 247, lume: 494 }[tipo] || 330; this.tom(f, .13, { vol: .2, tipo: 'triangle' }); this.tom(f * 1.5, .26, { vol: .2, tipo: 'triangle', atraso: .1, comEco: .3 }); },
-  aviso(dur, tipo) { const f = { toco: 220, redoma: 165, lume: 330, chefe: 98 }[tipo] || 200; this.tom(f, dur, { ate: f * 2.7, vol: .2, tipo: 'sawtooth', ataque: dur * .7 }); this.chiado(dur, { f: 500, ate: 3600, vol: .2, ataque: dur * .8, q: 2 }); },
+  aviso(dur, tipo, lado = 0) { // vem do lado certo: dá pra saber de onde sem ver
+    if (!ctx) return; let em = efeito; if (ctx.createStereoPanner) { em = ctx.createStereoPanner(); em.pan.value = lado; em.connect(efeito); }
+    const f = { toco: 220, redoma: 165, lume: 330, chefe: 98 }[tipo] || 200; this.tom(f, dur, { ate: f * 2.7, vol: .2, tipo: 'sawtooth', ataque: dur * .7, em }); this.chiado(dur, { f: 500, ate: 3600, vol: .2, em, ataque: dur * .8, q: 2 }); },
   soltar(tipo) { this.chiado(.28, { f: 2200, ate: 260, vol: tipo === 'chefe' ? .42 : .26 }); },
   cuspe() { this.tom(420, .2, { ate: 160, vol: .18, tipo: 'triangle' }); this.chiado(.24, { f: 900, ate: 2400, vol: .14 }); },
   baque() { this.tom(120, .18, { ate: 55, vol: .34 }); this.chiado(.1, { f: 400, ate: 120, vol: .2, tipo: 'lowpass' }); },

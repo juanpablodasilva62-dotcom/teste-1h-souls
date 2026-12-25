@@ -137,13 +137,17 @@ export class Cenario {
     if (y > 3.6) return 1; const h = Math.hypot(SOL.x, SOL.z), dx = SOL.x / h, dz = SOL.z / h, sobe = SOL.y / h; let s = 0;
     for (const topo of [3.1, 3.9, 4.6]) { let livre = 1; for (let t = .35; y + sobe * t < topo; t += .4) { const px = x + dx * t, pz = z + dz * t, v = this.mundo.em(px, pz), alto = px < -38 ? topo * .5 : topo; if ((v === G.PAREDE || v === G.COLUNA) && y + sobe * t < alto) { livre = 0; break; } } s += livre / 3; } return s;
   }
+  sombraMacia(x, y, z, nx, ny, nz) { // média de pontos vizinhos: tira as listras duras da sombra
+    let s = this.sombra(x, y, z) * 2; const pts = ny > .5 ? [[.4, .4], [-.4, .4], [.4, -.4], [-.4, -.4]] : [[nz * .5, -nx * .5], [-nz * .5, nx * .5], [nz * .95, -nx * .95], [-nz * .95, nx * .95]];
+    let n = 2; for (const [a, b] of pts) { const c = this.mundo.em(x + a, z + b); if (y < 3 && c === G.PAREDE) continue; s += this.sombra(x + a, y, z + b); n++; } return s / n;
+  }
   fechar(l, mapa) {
     const n = l.p.length / 3, q = new Float32Array(n * 3), M = this.mundo;
     for (let i = 0; i < n; i++) {
       const a = i * 3, x = l.p[a], y = l.p[a + 1], z = l.p[a + 2], nx = l.n[a], ny = l.n[a + 1], nz = l.n[a + 2], cr = l.c[a], cg = l.c[a + 1], cb = l.c[a + 2];
-      const nl = l.w ? .55 : Math.max(0, nx * SOL.x + ny * SOL.y + nz * SOL.z), s = nl > 0 ? nl * this.sombra(x + nx * .3, y, z + nz * .3) : 0, up = ny * .5 + .5;
+      const nl = l.w ? .55 : Math.max(0, nx * SOL.x + ny * SOL.y + nz * SOL.z), s = nl > 0 ? nl * this.sombraMacia(x + nx * .3, y, z + nz * .3, nx, ny, nz) : 0, up = ny * .5 + .5;
       const canto = ny > .5 && y < .1 && !l.w ? (this.beira(x, z) ? .66 : 1) : l.w ? .9 : .6 + .4 * Math.min(1, y / 1.7);
-      l.c[a] = cr * ((.27 + .11 * up) * canto + s * 1.55); l.c[a + 1] = cg * ((.24 + .13 * up) * canto + s * .86); l.c[a + 2] = cb * ((.42 + .2 * up) * canto + s * .5);
+      l.c[a] = cr * ((.27 + .11 * up) * canto + s * 1.85); l.c[a + 1] = cg * ((.24 + .13 * up) * canto + s * 1.02); l.c[a + 2] = cb * ((.42 + .2 * up) * canto + s * .56);
       for (const [lx, ly, lz, f, al] of LUZES) {
         const dx = lx - x, dy = ly - y, dz = lz - z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > al) continue;
         const inc = Math.max(.1, (nx * dx + ny * dy + nz * dz) / (d || 1)), at = (1 - d / al) ** 2 * f * inc;

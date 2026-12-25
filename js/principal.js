@@ -18,7 +18,7 @@ const REGRAS = {
   lume: ['Lume', 'Foge de perto e cospe fogo. Golpeie a bola que ela volta.'],
 };
 const ONDE = [ // tipo, x, z, pra onde olha
-  ['toco', 0, 20, Math.PI], ['toco', 21, 4, Math.PI / 2], ['toco', 26, 9, Math.PI / 2], ['redoma', 28.5, 2, Math.PI / 2],
+  ['toco', 0, 17, Math.PI], ['toco', 21, 4, Math.PI / 2], ['toco', 26, 9, Math.PI / 2], ['redoma', 28.5, 2, Math.PI / 2],
   ['lume', 24, -20, Math.PI], ['redoma', 21, -20, Math.PI], ['lume', 30, -25, Math.PI], ['toco', 17.5, -14, -Math.PI / 2],
 ];
 const NA_FOGUEIRA = { x: 0, z: 4.8, yaw: 0 };
@@ -39,7 +39,12 @@ const j = {
   mudar(e) { this.estado = e; this.tEstado = 0; },
   tremer(f, x, z) { const d = Math.hypot(this.jog.pos.x - x, this.jog.pos.z - z); this.jog.tremor = Math.max(this.jog.tremor, f * Math.max(0, 1 - d / 16)); },
   // ----- o que acontece quando...
-  aoAvisar(i) { if (!this.visto.desvio && i.tipo !== 'lume') this.licao = { t: 0 }; },
+  angulo(i) { const J = this.jog; return difAng(olharPara(J.pos.x, J.pos.z, i.pos.x, i.pos.z), J.yaw); },
+  lado(i) { return -Math.sin(this.angulo(i)) * .85; },
+  aoAvisar(i) {
+    const a = this.angulo(i); if (Math.abs(a) > .8) hud.dano(-a, '#ffd08a'); // golpe vindo de fora da tela: arco amarelo mostra de onde
+    if (!this.visto.desvio && i.tipo !== 'lume') this.licao = { t: 0 };
+  },
   aoDesviar() { if (this.licao) this.ritmo = 1; this.licao = null; this.visto.desvio = true; hud.tirar('desvio'); },
   aoEsquivar() { if ((this.tEsq || 0) < this.tempo - .4) { this.tEsq = this.tempo; som.esquiva(); } },
   aoAcertar(i, r, lance) {

@@ -110,7 +110,7 @@ export class Inimigo {
     else this.ir(p.x, p.z, D.velocidade, dt);
   }
   comecar() {
-    this.mudar('prepara'); this.j.som.aviso(this.d.preparo, this.tipo);
+    this.mudar('prepara'); this.j.som.aviso(this.d.preparo, this.tipo, this.j.lado(this));
     if (this.tipo === 'toco') this.marca = this.j.efeitos.marca('faixa');
     if (this.tipo === 'redoma') this.marca = this.j.efeitos.marca('circulo');
     this.j.aoAvisar(this);
