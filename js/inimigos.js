@@ -28,7 +28,7 @@ export class Inimigo {
   reviver() {
     this.vida = this.d.vida; this.vivo = true; this.pos.set(this.casa.x, 0, this.casa.z); this.yaw = this.casa.yaw;
     this.chama = 1; this.quente = 0; this.susto = 0; this.piscar = 0; this.v = [0, 0, 0, 0, 0]; this.deita = 0; this.achata = 1; this.altura = 0; this.parado = 0;
-    this.largarMarca(); this.mudar('dorme'); this.desenhar(0);
+    this.emp = 0; this.largarMarca(); this.mudar('dorme'); this.desenhar(0);
   }
   largarMarca() { if (this.marca) { this.marca.soltar(); this.marca = null; } }
   mudar(e) { this.estado = e; this.t = 0; this.feito = false; }
@@ -70,6 +70,7 @@ export class Inimigo {
     if (this.estado === 'dorme' || this.estado === 'volta') this.notar();
     return 'acertou';
   }
+  recuar(x, z, f) { this.ex = x; this.ez = z; this.emp = f; }
   notar() { this.mudar('nota'); this.j.som.nota(this.tipo); }
   apagar() {
     this.vivo = false; this.largarMarca(); this.mudar('apagado');
@@ -79,6 +80,7 @@ export class Inimigo {
   atualizar(dt) {
     this.t += dt; const j = this.j, p = j.jog.pos, D = this.d, d = this.distJ();
     if (!this.vivo) return;
+    if (this.emp > .1) { this.mover(this.ex, this.ez, this.emp, dt); this.emp = mola(this.emp, 0, 12, dt); } // recua com o golpe
     if (this.estado === 'dorme') { if (this.percebe()) this.notar(); return; }
     const alvo = olharPara(this.pos.x, this.pos.z, p.x, p.z);
     if (this.estado === 'nota') { this.virar(alvo, 9, dt); if (this.t > N.reacao) this.mudar('persegue'); return; }

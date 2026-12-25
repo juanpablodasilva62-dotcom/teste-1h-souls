@@ -8,8 +8,8 @@ const BAIXO = [0, 0, 3, 0, 3, 4, 0, 4, 0, 5, 3, 0, 3, 4, 0, 0];
 const MENOR = [0, 2, 3, 5, 7, 8, 11], MAIOR = [0, 2, 4, 5, 7, 9, 11];
 const hz = (grau, escala, oitava = 0) => 440 * 2 ** ((62 + escala[((grau % 7) + 7) % 7] + 12 * (Math.floor(grau / 7) + oitava) - 69) / 12);
 const MODOS = {
-  silencio: { bpm: 80, vol: 0 }, ruina: { bpm: 66, vol: .75, escala: MENOR }, lago: { bpm: 88, vol: 1, escala: MAIOR }, luta: { bpm: 112, vol: .75, escala: MENOR },
-  chefe1: { bpm: 144, vol: .8, escala: MENOR }, chefe2: { bpm: 176, vol: .88, escala: MENOR }, fim: { bpm: 70, vol: 1.1, escala: MAIOR },
+  silencio: { bpm: 80, vol: 0 }, ruina: { bpm: 66, vol: 1.6, escala: MENOR }, lago: { bpm: 88, vol: 1.45, escala: MAIOR }, luta: { bpm: 112, vol: 1.4, escala: MENOR },
+  chefe1: { bpm: 144, vol: 1.05, escala: MENOR }, chefe2: { bpm: 176, vol: 1.1, escala: MENOR }, fim: { bpm: 70, vol: 1.5, escala: MAIOR },
 };
 let modo = 'silencio', querer = 'silencio', desde = 0, prox = 0, batida = 0, camadas = null;
 
@@ -26,6 +26,7 @@ export const som = {
     const camada = (tipo, f, q) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; s.loop = true; fl.type = tipo; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(saida); s.start(0, Math.random()); return { g: g.gain, f: fl.frequency }; };
     camadas = { vento: camada('lowpass', 320, .6), fogo: camada('bandpass', 520, .7), agua: camada('lowpass', 620, 1.2) };
   },
+  suspender() { if (ctx) ctx.suspend(); }, // na pausa e quando o navegador vai pro fundo
   calar(v) { this.mudo = v; if (saida) saida.gain.setTargetAtTime(v ? 0 : .95, ctx.currentTime, .05); },
   tom(f, dur, { tipo = 'sine', vol = .2, ate = f, atraso = 0, ataque = .005, em = efeito, comEco = 0 } = {}) {
     if (!ctx) return; const t = ctx.currentTime + Math.max(0, atraso), o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (ate !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dur);

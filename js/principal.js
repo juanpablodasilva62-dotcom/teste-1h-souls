@@ -53,6 +53,7 @@ const j = {
       som.vidro(); this.efeitos.soltar(7, x, 1.4, z, 0xe8f6ff, { forca: 4, tam: .04, vida: .3 }); this.pausaGolpe = .05; J.tremor = Math.max(J.tremor, .22);
       if (i.tipo === 'redoma') hud.aviso('', 'O vidro segurou. Espere ela levantar.', 2.5); return;
     }
+    if (i.vivo) i.recuar?.(dx / d, dz / d, lance === 2 ? 5.5 : 3.2);
     som.acerto(lance === 2); this.pausaGolpe = lance === 2 ? .085 : .055; J.tremor = Math.max(J.tremor, lance === 2 ? .34 : .2);
     this.efeitos.soltar(lance === 2 ? 14 : 8, x, 1.3, z, i.m.cor, { forca: 4.5, sobe: 2.6 }); this.visto.golpe = true; hud.tirar('golpe');
   },
@@ -104,7 +105,7 @@ function doZero() { j.salvar = () => {}; try { localStorage.removeItem('pavio');
 function pausar() {
   if (!['jogando', 'sentado', 'pescando'].includes(j.estado)) return; j.voltaPra = j.estado; j.mudar('pausa'); const V = j.visto, l = [[TECLA.wasd, 'andar'], [TECLA.mouse, 'olhar']];
   if (V.golpe) l.push([TECLA.clique, 'golpear']); if (V.desvio) l.push([TECLA.espaco, 'desviar']); if (j.tomouCha) l.push([TECLA.q, 'tomar chá']); if (V.senta) l.push([TECLA.e, 'usar']);
-  $('#teclas').innerHTML = l.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join(''); hud.painel('pausa'); soltarMouse();
+  $('#teclas').innerHTML = l.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join(''); hud.painel('pausa'); soltarMouse(); som.suspender();
 }
 $('#jogar').onclick = entrar; $('#voltar').onclick = renascer; $('#continuar').onclick = continuar; $('#ficar').onclick = jogar; $('#zerar').onclick = $('#outra').onclick = doZero;
 $('#zerar').hidden = !salvo; if (salvo) $('#jogar').textContent = 'Continuar';
@@ -114,7 +115,7 @@ $('#cheia').onclick = () => { if (document.fullscreenElement) document.exitFulls
 const sens = $('#sens'); try { sens.value = localStorage.getItem('pavio-mouse') || 1; } catch { /* padrão */ }
 sens.oninput = () => { entrada.sensibilidade = +sens.value; try { localStorage.setItem('pavio-mouse', sens.value); } catch { /* nada */ } }; entrada.sensibilidade = +sens.value;
 canvas.addEventListener('pointerdown', () => { if (!entrada.travado && ['jogando', 'pescando', 'sentado'].includes(j.estado)) prenderMouse(); });
-ligarEntrada(canvas); entrada.aoSoltarMouse = pausar; document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); });
+ligarEntrada(canvas); entrada.aoSoltarMouse = pausar; document.addEventListener('visibilitychange', () => { if (document.hidden) { pausar(); som.suspender(); } else if (!['titulo', 'pausa'].includes(j.estado)) som.iniciar(); });
 
 // ---------- usar coisas (só mostra o E quando ele serve)
 const brigando = (i) => i.vivo && ['nota', 'persegue', 'prepara', 'golpe', 'recupera'].includes(i.estado);
@@ -126,7 +127,7 @@ function interagir() {
   }];
   else if (p.x < -20.6 && p.x > -24 && Math.abs(p.z - 2) < 1.4) algo = ['pescar', () => j.pesca.comecar()];
   else if (grade && Math.abs(p.x) < 2.6 && p.z < -8 && p.z > -11) algo = ['levantar a grade', () => { j.mundo.porBarreira('grade', false); som.alavanca(); hud.aviso('', 'Atalho aberto: a fogueira fica logo ali.', 4); j.salvar(); }];
-  else if (grade && Math.abs(p.x) < 2.6 && p.z > -8 && p.z < -5.6 && j.tempo - (j.avisoGrade ?? -9) > 6) { j.avisoGrade = j.tempo; hud.aviso('', 'A grade só abre pelo outro lado.', 2.5); }
+  else if (grade && Math.abs(p.x) < 2.6 && p.z > -8 && p.z < -5.6 && j.tempo - (j.avisoGrade ?? -9) > 6) { j.avisoGrade = j.tempo; hud.aviso('', 'A grade só abre pelo outro lado. Dê a volta pela direita.', 3.5); }
   if (!algo) return hud.tirar('usar');
   hud.pedir('usar', TECLA.e, algo[0]); if (entrada.novas.has('KeyE')) { hud.tirar('usar'); algo[1](); }
 }
