@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pavio: apague as velas que não conseguem dormir. Jogo 3D em primeira pessoa, no navegador.">
+<title>Pavio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b2a56'/%3E%3Cpath d='M16 4c4 5 5 7 5 10a5 5 0 0 1-10 0c0-3 1-5 5-10z' fill='%23ffa53d'/%3E%3Crect x='11' y='20' width='10' height='9' rx='2' fill='%23ffe8b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="tela" tabindex="-1"></canvas>
+
+<div id="hud" hidden>
+  <div id="mira"></div>
+  <div id="dano"><i></i></div>
+  <div id="vinheta"></div>
+  <div id="vela" aria-label="Vida"><div id="cera"><b id="fogo"></b></div></div>
+  <div id="lado"><div id="cha"></div><div id="folego"><i></i></div></div>
+  <div id="chefe" hidden><span></span><div><i></i><u></u></div></div>
+  <div id="aviso"></div>
+  <div id="pedidos"></div>
+</div>
+
+<section id="titulo" class="painel">
+  <h1>Pavio</h1>
+  <p>As velas desta ruína não dormem faz cem anos.<br>Você veio apagar a luz.</p>
+  <button id="jogar">Entrar na ruína</button>
+</section>
+<section id="morte" class="painel" hidden>
+  <h2>Sua chama apagou</h2>
+  <p id="porque"></p><p id="como"></p>
+  <button id="voltar">Voltar pra fogueira</button>
+</section>
+<section id="pausa" class="painel" hidden>
+  <h2>Pausa</h2>
+  <ul id="teclas"></ul>
+  <button id="continuar">Continuar</button>
+</section>
+<section id="fim" class="painel" hidden>
+  <h2>Boa noite</h2>
+  <p>Estearina dormiu. A ruína também.</p><p id="placar"></p>
+  <button id="ficar">Ficar mais um pouco</button>
+</section>
+<div id="erro" hidden></div>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>

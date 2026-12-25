@@ -1,0 +1,45 @@
+@font-face { font-family: Grenze; src: url(fontes/grenze.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Grenze Gotisch'; src: url(fontes/grenze-gotisch.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+:root { --cera: #ffe8b8; --ambar: #ffa53d; --noite: #2a1d40; --vinho: #7d2f4e; --brasa: #ff5a3c; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--noite); color: var(--cera); font: 500 21px/1.35 Grenze, Georgia, serif; user-select: none; -webkit-user-select: none; overscroll-behavior: none; touch-action: none; }
+[hidden] { display: none !important; }
+#tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+body.jogando { cursor: none; }
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px #1b1030cc; }
+#mira { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff3d9b0; }
+#vela { position: absolute; left: max(26px, env(safe-area-inset-left)); bottom: 26px; width: 38px; height: 150px; border-radius: 7px 7px 4px 4px; background: #1b1030a8; transition: height .6s; }
+#cera { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; border-radius: 7px 7px 4px 4px; background: var(--cera); box-shadow: inset -9px 0 0 #e9b978, inset 0 9px 0 #fff8e4; transition: height .25s; }
+#fogo { position: absolute; left: 50%; bottom: 100%; width: 17px; height: 27px; margin-left: -8.5px; background: var(--ambar); border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%; animation: tremula .5s infinite alternate ease-in-out; transform-origin: 50% 100%; }
+#fogo::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: 2px; height: 13px; border-radius: inherit; background: #fff6d8; }
+#vela.fraca #cera { background: #ff9c7a; box-shadow: inset -9px 0 0 #d8573f, inset 0 9px 0 #ffd0b8; }
+@keyframes tremula { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(.9, 1.13) rotate(3deg); } }
+#lado { position: absolute; left: calc(max(26px, env(safe-area-inset-left)) + 52px); bottom: 26px; display: flex; flex-direction: column; gap: 10px; }
+#cha { display: flex; gap: 6px; } #cha svg { width: 30px; height: 26px; } #cha .vazia { opacity: .3; }
+#folego { width: 150px; height: 9px; border-radius: 5px; background: #1b1030a8; overflow: hidden; transition: opacity .3s; }
+#folego i { display: block; height: 100%; width: 100%; background: #9fe3c4; transform-origin: 0 50%; }
+#folego.seco i { background: var(--brasa); }
+#chefe { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(560px, 52vw); text-align: center; }
+#chefe span { font: 600 27px/1 'Grenze Gotisch', Grenze, serif; }
+#chefe div { position: relative; height: 13px; margin-top: 7px; border-radius: 7px; background: #1b1030b8; overflow: hidden; }
+#chefe i, #chefe u { position: absolute; inset: 0; transform-origin: 0 50%; border-radius: 7px; } #chefe i { background: #ffd9a0; transition: transform .7s .25s; } #chefe u { background: #d8456b; }
+#chefe.fase2 u { background: var(--brasa); }
+#aviso { position: absolute; left: 50%; top: 15%; transform: translateX(-50%); max-width: min(620px, 80vw); text-align: center; font-size: 25px; opacity: 0; transition: opacity .3s; }
+#aviso.on { opacity: 1; } #aviso em { display: block; font: 600 37px/1.1 'Grenze Gotisch', Grenze, serif; color: #fff6e0; }
+#pedidos { position: absolute; left: 50%; bottom: 21%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; width: 90vw; }
+.pedido { display: flex; align-items: center; gap: 9px; font-size: 23px; animation: sobe .25s; }
+@keyframes sobe { from { opacity: 0; transform: translateY(8px); } }
+kbd { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; background: var(--cera); color: var(--noite); font: 500 21px/1 Grenze, serif; text-shadow: none; box-shadow: 0 4px 0 #b98a52; }
+kbd.rato { padding: 0 8px; } kbd svg { width: 20px; height: 28px; }
+#vinheta { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 48%, #b3202ecc 130%); }
+#dano { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; } #dano i { position: absolute; left: -65px; top: -185px; width: 130px; height: 38px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-top: 12px solid var(--brasa); }
+.painel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; background: #2a1d40b8; animation: surge .5s; }
+@keyframes surge { from { opacity: 0; } }
+.painel h1 { font: 600 clamp(96px, 19vw, 190px)/.8 'Grenze Gotisch', Grenze, serif; color: #fff1cf; } .painel h2 { font: 600 clamp(50px, 8vw, 82px)/1 'Grenze Gotisch', Grenze, serif; color: #fff1cf; }
+.painel p { max-width: 580px; font-size: 25px; } #porque { font-size: 29px; } #como { color: #ffd08a; }
+.painel button { margin-top: 10px; min-height: 58px; padding: 10px 34px; border: 0; border-radius: 12px; background: var(--ambar); color: var(--noite); font: 500 27px/1 Grenze, serif; box-shadow: 0 5px 0 #b0601c; cursor: pointer; }
+.painel button:hover, .painel button:focus-visible { background: #ffc06a; outline: 3px solid #fff1cf; outline-offset: 3px; }
+#titulo { justify-content: flex-end; padding-bottom: 9vh; background: none; text-shadow: 0 2px 10px #1b1030; } #morte { background: #1b1030d8; } #fim { background: #1b103070; }
+#teclas { list-style: none; padding: 0; display: grid; grid-template-columns: auto auto; gap: 12px 22px; text-align: left; } #teclas li { display: contents; } #teclas span { display: flex; gap: 5px; justify-content: flex-end; }
+#erro { position: fixed; inset: auto 0 0; padding: 14px; background: #7d2f4e; font-size: 18px; }
+@media (max-height: 520px) { #vela { transform: scale(.75); transform-origin: 0 100%; } #aviso { top: 8%; } .painel { gap: 10px; } .painel p { font-size: 20px; } }
