@@ -4,7 +4,7 @@ import { N } from './numeros.js';
 import { LUGAR } from './mundo.js';
 import { entrada } from './entrada.js';
 import { hud, TECLA } from './hud.js';
-import { juntar, em, bola, torno } from './formas.js';
+import { juntar, em, bola } from './formas.js';
 
 // costas, barriga e as medidas do corpo (comprido, alto, largo)
 const PEIXES = [
@@ -56,4 +56,3 @@ export class Pesca {
     this.novo('mostra'); this.j.som.peixe(); hud.aviso(q.nome, q.fala + (conta ? '<br>Sua vela cresceu um pouco.' : ''), 6);
   }
 }
-export { torno };

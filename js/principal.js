@@ -27,7 +27,7 @@ const $ = hud.$, limitar = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // ---------- cena
 const canvas = $('#tela');
 let rend;
-try { rend = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) {
+try { rend = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) {
   $('#erro').hidden = false; $('#erro').textContent = 'Este navegador não conseguiu abrir o 3D (WebGL). Tente o Chrome atualizado.'; throw e;
 }
 rend.autoClear = false;
@@ -214,15 +214,18 @@ function passo(real) {
 }
 
 // ---------- desenho, com resolução que se ajusta sozinha ao aparelho
-let escala = 1, teto = 1, soma = 0, quadros = 0, boas = 0;
+let escala = (navigator.deviceMemory || 8) <= 4 ? .84 : 1, teto = 1, soma = 0, quadros = 0, boas = 0, antes = 0, calma = 0;
 function medir() {
   const l = innerWidth, a = innerHeight; rend.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5) * escala); rend.setSize(l, a, false);
   for (const c of [j.jog.cam, j.jog.camMao]) { c.aspect = l / a; c.updateProjectionMatrix(); }
 }
 addEventListener('resize', medir); medir();
 function ajustar(dt) {
-  soma += dt; if (++quadros < 45) return; const m = soma / quadros; soma = quadros = 0;
-  if (m > 1 / 44 && escala > .5) { teto = escala; escala = Math.max(.5, escala * .84); boas = 0; medir(); } else if (m < 1 / 56 && escala < teto * .95 && ++boas > 8) { boas = 0; escala = Math.min(1, escala * 1.08); medir(); }
+  soma += dt; if (++quadros < 45) return; const m = soma / quadros; soma = quadros = 0; if (calma > 0) { calma--; return; }
+  if (antes && m > antes * .94) { escala = Math.min(1, escala / .84); antes = 0; calma = 25; return medir(); } // baixar não ajudou: devolve a nitidez e espera
+  antes = 0;
+  if (m > 1 / 52 && escala > .5) { teto = escala; antes = m; escala = Math.max(.5, escala * .84); boas = 0; medir(); }
+  else if (m < 1 / 56 && escala < teto * .95 && ++boas > 8) { boas = 0; escala = Math.min(1, escala * 1.08); medir(); }
 }
 function animar(dt) {
   const J = j.jog, alt = rend.domElement.height; J.desenhar(dt, j.tempo); for (const i of j.inimigos) i.desenhar(dt); j.chefe.desenhar(dt);
@@ -243,5 +246,5 @@ function quadro(t) { // simula exatamente o tempo que passou, em fatias curtas: 
   for (let i = 0; i < n; i++) passo(dt / n);
   desenhar(j.estado === 'jogando' || j.estado === 'morto' ? dt * j.ritmo : dt);
 }
-Object.assign(j, { passo, desenhar, animar, rend, entrada, dormir });
+Object.assign(j, { passo, desenhar, animar, ajustar, rend, entrada, dormir });
 hud.mostrar(false); requestAnimationFrame(quadro);

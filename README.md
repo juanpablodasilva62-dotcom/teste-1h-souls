@@ -1,5 +1,7 @@
 # Pavio
 
+![Uma ruína de pedra ao entardecer, com uma fogueira acesa e o nome Pavio](capa.jpg)
+
 Um souls-like pequeno e aconchegante, em primeira pessoa, que roda no navegador.
 As velas de uma ruína não dormem faz cem anos. Você chega com um apagador de velas e bota todo mundo pra dormir.
 
@@ -18,4 +20,4 @@ Precisa de **mouse e teclado**. As teclas aparecem na tela na hora em que servem
 - `js/numeros.js`: velocidade, vida, dano, tempo de aviso de cada golpe. Mexeu ali, mudou o jogo.
 - `DECISOES.md`: o que foi decidido, o que foi cortado e por quê.
 
-Feito com [three.js](https://threejs.org) (licença MIT) e as fontes Grenze e Grenze Gotisch (licença OFL), guardadas aqui dentro. Não depende de nada de fora e não usa arquivo de imagem nem de som: tudo é gerado na hora.
+Feito com [three.js](https://threejs.org) (licença MIT) e as fontes Grenze e Grenze Gotisch (licença OFL), guardadas aqui dentro. Não depende de nada de fora e, no jogo, nenhuma imagem ou som vem de arquivo: tudo é gerado na hora.

@@ -194,7 +194,7 @@ export class Cenario {
         #include <colorspace_fragment>
         }`,
     });
-    this.abobada = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 18), m); this.abobada.renderOrder = -5; this.abobada.frustumCulled = false; this.cena.add(this.abobada);
+    this.abobada = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 18), m); this.abobada.renderOrder = 5; this.abobada.frustumCulled = false; this.cena.add(this.abobada);
     // velas-torre no horizonte e morros
     const p = []; for (const [x, z, h, r] of LONGE) { const a = 0x7a4a86, b = 0xd98a92; p.push({ g: torno([[0, -6], [r * 1.2, -6], [r, h * .15], [r * .85, h * .9], [r * .95, h], [r * .6, h + .5], [0, h - 1]], 12), m: em(x, 0, z), cor: a, topo: b, y0: 0, y1: h }); for (const q of gotas(r * .92, h, 6, a, b, h, r * 1.6)) { q.m = em(x, 0, z).multiply(q.m); p.push(q); } }
     const morro = new THREE.BufferGeometry(), mp = [], mi = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, h = 7 + ruido(Math.cos(a) * 4 + 9, Math.sin(a) * 4 + 9) * 20; mp.push(Math.cos(a) * 140, -8, Math.sin(a) * 140, Math.cos(a) * 140, h, Math.sin(a) * 140); if (i < 72) { const q = i * 2; mi.push(q, q + 1, q + 3, q, q + 3, q + 2, q, q + 3, q + 1, q, q + 2, q + 3); } } morro.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3)); morro.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(mp.length), 3)); morro.setIndex(mi); p.push({ g: morro, cor: 0x8a4f80, topo: 0x64408a, y0: 0, y1: 26 });
