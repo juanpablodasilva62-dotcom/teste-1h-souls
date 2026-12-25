@@ -203,7 +203,9 @@ function passo(real) {
     j.jog.olhar(real); if (j.tEstado > .6) { hud.pedir('levanta', TECLA.e, 'levantar'); hud.pedir('pausa', TECLA.p, 'pausa e ajustes'); if (['KeyE', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].some((k) => novas.has(k))) { hud.tirarTodos(); j.mudar('jogando'); } }
   } else if (j.estado === 'pescando') j.pesca.atualizar(real);
   else if (j.estado === 'morto') { // a câmera vira pra quem te apagou, pra você entender
-    const J = j.jog, a = j.assassino, k = Math.min(1, real * 3); if (a) { J.yaw += difAng(olharPara(J.pos.x, J.pos.z, a.pos.x, a.pos.z), J.yaw) * k; J.pitch += (.22 - J.pitch) * k; }
+    const J = j.jog, a = j.assassino, k = Math.min(1, real * 3); if (a) { J.yaw += difAng(olharPara(J.pos.x, J.pos.z, a.pos.x, a.pos.z), J.yaw) * k; J.pitch += (.22 - J.pitch) * k;
+      const dx = J.pos.x - a.pos.x, dz = J.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1, falta = Math.min(a.d.raio + 1.9 - d, real * 2.5); // colado demais só se via um borrão: recua até ele caber na tela
+      if (falta > 0) { J.pos.x += dx / d * falta; J.pos.z += dz / d * falta; j.mundo.colidir(J.pos, N.jogador.raio); } }
     if (j.tEstado > 1.5 && $('#morte').hidden) { $('#porque').textContent = j.causa.titulo; $('#como').textContent = j.causa.dica; $('#voltar').textContent = voltaPraFogueira() ? 'Voltar pra fogueira' : 'Acender de novo'; hud.painel('morte'); }
     if (j.tEstado > 2.2 && (entrada.clique || novas.has('Space') || novas.has('Enter') || novas.has('KeyE'))) { limparQuadro(); return renascer(); }
   }

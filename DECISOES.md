@@ -24,7 +24,7 @@ Você chega perto de velas que não conseguem dormir e apaga uma por uma; o que 
 - Todo golpe avisa de quatro jeitos: a chama cresce, a pose muda, o chão marca a área e um som sobe. Se vem de fora da tela, um arco amarelo e o lado do som mostram de onde.
 - A marca pintada no chão é exatamente a área que machuca: o aviso e o golpe usam a mesma conta. Um teste mostrou golpe pegando um pouco fora da marca, e isso foi corrigido.
 - Enquanto você está dentro da área, o pé da tela esquenta. Serve pra quando a chefona está colada em você e tampa o chão.
-- A morte diz quem foi e o que fazer, e a câmera vira pra quem te apagou.
+- A morte diz quem foi e o que fazer, e a câmera vira pra quem te apagou, com distância pra ele caber na tela.
 - No primeiro golpe da partida o tempo freia pra dar pra ler o aviso.
 - Inimigo que acertou para ali. Antes ele saía empurrando o jogador uns 4 metros.
 - Inimigo pequeno recua quando leva golpe. A chefona não: ela é pesada.
