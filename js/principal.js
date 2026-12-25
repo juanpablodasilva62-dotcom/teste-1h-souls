@@ -100,6 +100,7 @@ function entrar() {
 }
 function renascer() {
   if (j.estado !== 'morto') return; descansar(); j.jog.renascer(voltaPraFogueira() ? NA_FOGUEIRA : LUGAR.inicio); j.ritmo = 1; jogar();
+  if (!j.jog.peixes && voltaPraFogueira()) hud.aviso('', 'Tem um lago à esquerda daqui. Cada peixe novo deixa sua vela maior.', 6); // ajuda gentil pra quem tá apanhando
 }
 function doZero() { j.salvar = () => {}; try { localStorage.removeItem('pavio'); } catch { /* nada */ } location.reload(); }
 function pausar() {
