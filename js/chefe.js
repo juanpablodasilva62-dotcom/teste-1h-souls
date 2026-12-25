@@ -79,7 +79,7 @@ export class Chefe {
         this.marca.u.prog.value = k;
         if (this.golpe === 'varrida') this.marca.por(this.pos.x, this.pos.z, this.yaw, G.raio, G.raio);
         if (this.golpe === 'salto') this.marca.por(this.alvo.x, this.alvo.z, 0, G.raio, G.raio);
-        if (this.golpe === 'investida') this.marca.por(this.pos.x + fx * G.distancia / 2, this.pos.z + fz * G.distancia / 2, this.yaw, G.largura, G.distancia / 2);
+        if (this.golpe === 'investida') { const c = (G.distancia + D.raio) / 2; this.marca.por(this.pos.x + fx * c, this.pos.z + fz * c, this.yaw, G.largura, c); }
         if (this.golpe === 'anel') this.marca.por(this.pos.x, this.pos.z, 0, 2.2, 2.2);
       }
       if (this.t >= this.prep) { this.mudar('golpe'); this.de = { x: this.pos.x, z: this.pos.z }; this.j.som.soltar('chefe'); }
@@ -87,11 +87,11 @@ export class Chefe {
     }
     if (this.estado === 'golpe') {
       if (this.golpe === 'varrida') {
-        if (!this.feito && this.t > .08) { this.feito = true; if (d < G.raio + .2 && Math.abs(difAng(alvo, this.yaw)) < G.meia) J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.varrida, this); this.j.tremer(.2, this.pos.x, this.pos.z); }
+        if (!this.feito && this.t > .08) { this.feito = true; if (this.j.efeitos.dentro(this.marca, p.x, p.z)) J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.varrida, this); this.j.tremer(.2, this.pos.x, this.pos.z); }
         if (this.t > .35) this.fim();
       } else if (this.golpe === 'salto') {
         const k = Math.min(1, this.t / .34); this.pos.x = this.de.x + (this.alvo.x - this.de.x) * k; this.pos.z = this.de.z + (this.alvo.z - this.de.z) * k; this.altura = Math.sin(k * Math.PI) * 2.6;
-        if (k >= 1) { this.altura = 0; this.mover(0, 0, 0, dt); this.j.som.impacto(); this.j.tremer(.55, this.pos.x, this.pos.z); this.j.efeitos.soltar(24, this.pos.x, .15, this.pos.z, 0xffe3b8, { forca: 8, sobe: 4, tam: .12, area: 1.5 }); if (Math.hypot(p.x - this.alvo.x, p.z - this.alvo.z) < G.raio) J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.salto, this); this.fim(); }
+        if (k >= 1) { this.altura = 0; this.mover(0, 0, 0, dt); this.j.som.impacto(); this.j.tremer(.55, this.pos.x, this.pos.z); this.j.efeitos.soltar(24, this.pos.x, .15, this.pos.z, 0xffe3b8, { forca: 8, sobe: 4, tam: .12, area: 1.5 }); if (this.j.efeitos.dentro(this.marca, p.x, p.z)) J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.salto, this); this.fim(); }
       } else if (this.golpe === 'tiros') {
         this.virar(alvo, 5, dt);
         if (this.t > this.n * G.intervalo) { this.n++; const x = this.pos.x + fx * 1.2, z = this.pos.z + fz * 1.2, dx = p.x - x, dz = p.z - z, q = Math.hypot(dx, dz) || 1; this.j.efeitos.bola(x, 2.3, z, dx / q * G.fogo, -.9 * G.fogo / q, dz / q * G.fogo, this, G.dano, CAUSAS_CHEFE.tiros); this.j.som.cuspe(); this.a.quente = 1; }
@@ -100,7 +100,7 @@ export class Chefe {
         this.onda = { m: this.j.efeitos.marca('onda', 0xff6a3c), r: 1.2, x: this.pos.x, z: this.pos.z, pegou: false }; this.j.som.impacto(); this.j.tremer(.4, this.pos.x, this.pos.z); this.fim();
       } else if (this.golpe === 'investida') {
         const v = G.distancia / G.golpe; this.mover(fx, fz, v, dt);
-        if (!this.feito && d < D.raio + .65) { this.feito = true; if (J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.investida, this) === 'acertou') this.t = G.golpe + .001; } // acertou: freia, não arrasta
+        if (!this.feito && d < D.raio + .65 && this.j.efeitos.dentro(this.marca, p.x, p.z)) { this.feito = true; if (J.levarDano(G.dano, this.pos, CAUSAS_CHEFE.investida, this) === 'acertou') this.t = G.golpe + .001; } // acertou: freia, não arrasta
         if (this.t > G.golpe) { if (f && !this.segunda) { this.segunda = true; this.largarMarca(); this.comecar('investida', true); } else { this.segunda = false; this.fim(); } }
       }
       return;

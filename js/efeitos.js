@@ -66,10 +66,10 @@ export class Efeitos {
       const mat = new THREE.ShaderMaterial({ vertexShader: MARCA_V, fragmentShader: MARCA_F, transparent: true, depthWrite: false, uniforms: { tipo: { value: 0 }, prog: { value: 0 }, alfa: { value: 1 }, meia: { value: 1 }, cor: { value: new THREE.Color() } } });
       m = { malha: new THREE.Mesh(this.geoMarca, mat), u: mat.uniforms }; m.malha.renderOrder = 2; this.cena.add(m.malha); this.marcas.push(m);
     }
-    m.ativa = true; m.malha.visible = true; m.malha.scale.set(1, 1, 1); m.malha.rotation.set(0, 0, 0);
+    m.ativa = true; m.malha.visible = false; m.malha.scale.set(1, 1, 1); m.malha.rotation.set(0, 0, 0);
     m.u.tipo.value = { circulo: 0, faixa: 1, leque: 2, onda: 3 }[tipo]; m.u.prog.value = 0; m.u.alfa.value = 1; m.u.cor.value.set(cor);
     m.soltar = () => { m.ativa = false; m.malha.visible = false; };
-    m.por = (x, z, yaw, sx, sz) => { m.malha.position.set(x, .05, z); m.malha.rotation.y = yaw; m.malha.scale.set(sx, 1, sz); };
+    m.por = (x, z, yaw, sx, sz) => { m.malha.visible = true; m.malha.position.set(x, .05, z); m.malha.rotation.y = yaw; m.malha.scale.set(sx, 1, sz); };
     return m;
   }
   bola(x, y, z, vx, vy, vz, dono, dano, causa) {
@@ -81,6 +81,21 @@ export class Efeitos {
     }
     Object.assign(b, { viva: true, x, y, z, vx, vy, vz, dono, dano, causa, volta: false, t: 0 });
     b.g.visible = true; b.h.material.color.set(0xff8a3a); b.g.position.set(x, y, z); return b;
+  }
+  dentro(m, x, z) { // a marca pintada é exatamente a área que machuca: o golpe e o aviso usam esta mesma conta
+    if (!m || !m.ativa || !m.malha.visible) return false;
+    const P = m.malha.position, s = m.malha.scale, a = m.malha.rotation.y, t = m.u.tipo.value, dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz);
+    const lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a);
+    if (t === 3) return Math.abs(d - s.x * .92) < .5;
+    return t === 1 ? Math.abs(lx) < s.x && Math.abs(lz) < s.z : d < s.x && (t === 0 || Math.abs(Math.atan2(-lx, -lz)) < m.u.meia.value);
+  }
+  perigo(x, z) { // 0 a 1: quanto falta pro chão debaixo do jogador ser atingido
+    let v = 0;
+    for (const m of this.marcas) if (m.ativa && m.malha.visible) {
+      if (this.dentro(m, x, z)) v = Math.max(v, .4 + .6 * m.u.prog.value);
+      else if (m.u.tipo.value === 3) { const f = Math.hypot(x - m.malha.position.x, z - m.malha.position.z) - m.malha.scale.x * .92; if (f > 0 && f < 3) v = Math.max(v, 1 - (f - .5) / 2.5); }
+    }
+    return v;
   }
   limpar() { for (const m of this.marcas) if (m.ativa) m.soltar(); for (const b of this.bolas) { b.viva = false; b.g.visible = false; } }
   atualizar(dt) {

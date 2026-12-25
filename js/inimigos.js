@@ -123,7 +123,7 @@ export class Inimigo {
     const [fx, fz] = frente(this.yaw);
     if (this.marca) {
       this.marca.u.prog.value = k;
-      if (this.tipo === 'toco') this.marca.por(this.pos.x + fx * D.salto / 2, this.pos.z + fz * D.salto / 2, this.yaw, .75, D.salto / 2);
+      if (this.tipo === 'toco') { const c = (D.salto + D.raio) / 2; this.marca.por(this.pos.x + fx * c, this.pos.z + fz * c, this.yaw, .8, c); }
       else this.marca.por(this.pos.x + fx * D.frente, this.pos.z + fz * D.frente, this.yaw, D.raioGolpe, D.raioGolpe);
     }
     if (this.t >= D.preparo) { this.mudar('golpe'); this.j.som.soltar(this.tipo); }
@@ -132,13 +132,13 @@ export class Inimigo {
     const D = this.d, J = this.j.jog, p = J.pos, [fx, fz] = frente(this.yaw);
     if (this.tipo === 'toco') {
       this.mover(fx, fz, D.salto / D.golpe, dt);
-      if (!this.feito && this.distJ() < D.raio + .55) { this.feito = true; if (J.levarDano(D.dano, this.pos, CAUSAS.toco, this) === 'acertou') this.t = D.golpe + .001; } // acertou: para ali, não sai empurrando
+      if (!this.feito && this.distJ() < D.raio + .55 && this.j.efeitos.dentro(this.marca, p.x, p.z)) { this.feito = true; if (J.levarDano(D.dano, this.pos, CAUSAS.toco, this) === 'acertou') this.t = D.golpe + .001; } // acertou: para ali, não sai empurrando
     } else if (!this.feito && this.t >= D.golpe) {
       this.feito = true;
       if (this.tipo === 'redoma') {
         const cx = this.pos.x + fx * D.frente, cz = this.pos.z + fz * D.frente;
         this.j.efeitos.soltar(12, cx, .1, cz, 0xcfe9ff, { forca: 5, sobe: 2 }); this.j.tremer(.25, cx, cz);
-        if (Math.hypot(p.x - cx, p.z - cz) < D.raioGolpe + .2) J.levarDano(D.dano, this.pos, CAUSAS.redoma, this);
+        if (this.j.efeitos.dentro(this.marca, p.x, p.z)) J.levarDano(D.dano, this.pos, CAUSAS.redoma, this);
       } else {
         const y = 1.35, dx = p.x - this.pos.x, dz = p.z - this.pos.z, dd = Math.hypot(dx, dz) || 1, v = D.fogo;
         this.j.efeitos.bola(this.pos.x + fx * .6, y, this.pos.z + fz * .6, dx / dd * v, 0, dz / dd * v, this, D.dano, CAUSAS.lume);

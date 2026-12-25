@@ -22,9 +22,12 @@ Você chega perto de velas que não conseguem dormir e apaga uma por uma; o que 
 | **Estearina, a insone** (chefona) | junta as três | 1ª fase com vestido de cera, 2ª fase derretida e mais rápida, com onda no chão e investida dupla |
 
 - Todo golpe avisa de quatro jeitos: a chama cresce, a pose muda, o chão marca a área e um som sobe. Se vem de fora da tela, um arco amarelo e o lado do som mostram de onde.
+- A marca pintada no chão é exatamente a área que machuca: o aviso e o golpe usam a mesma conta. Um teste mostrou golpe pegando um pouco fora da marca, e isso foi corrigido.
+- Enquanto você está dentro da área, o pé da tela esquenta. Serve pra quando a chefona está colada em você e tampa o chão.
 - A morte diz quem foi e o que fazer, e a câmera vira pra quem te apagou.
 - No primeiro golpe da partida o tempo freia pra dar pra ler o aviso.
 - Inimigo que acertou para ali. Antes ele saía empurrando o jogador uns 4 metros.
+- Inimigo pequeno recua quando leva golpe. A chefona não: ela é pesada.
 - Eles enxergam pela frente (12 a 14 m), escutam de perto, contornam parede e voltam pra casa se você some.
 
 ## O lugar calmo
@@ -34,7 +37,7 @@ Você chega perto de velas que não conseguem dormir e apaga uma por uma; o que 
 
 ## Dificuldade
 
-Calibrada com robôs, não com gente. O robô atento passa sem morrer. O robô lerdo (demora de 0,4 a 0,85 s pra reagir, não vê 1 em cada 3 avisos) morre de 0 a 6 vezes até o fim, quase sempre na chefona. A chefona tem 630 de vida e um golpe tira de 12 a 20.
+Calibrada com robôs, não com gente. O robô atento passa sem morrer. O robô lerdo (demora de 0,4 a 0,85 s pra reagir, não vê 1 em cada 3 avisos) sempre chega ao fim, mas morre de 0 a 9 vezes no caminho, quase sempre na chefona; a média das últimas 24 partidas foi 1,5. A chefona tem 630 de vida e um golpe tira de 12 a 20. Quem morre sem ter pescado recebe a dica do lago.
 
 ## Controle
 
@@ -47,11 +50,12 @@ Calibrada com robôs, não com gente. O robô atento passa sem morrer. O robô l
 - Critério: fim de tarde, cera e pedra. Luz quente contra sombra lilás, colorido, sem escuridão de "jogo difícil".
 - Letra Grenze Gotisch nos títulos e Grenze no texto.
 - A luz do sol, as sombras e o clarão das velas são calculados uma vez, na carga, e guardados na malha. Nada de sombra em tempo real: é o que deixa leve pro tablet.
-- A resolução cai sozinha se o aparelho não acompanha, e volta se sobra.
+- A resolução cai sozinha se o aparelho não acompanha, e volta se sobra ou se cair não ajudou.
+- A imagem `capa.jpg` é uma foto do próprio jogo. Só aparece no README e na prévia do link.
 
 ## Som
 
-Tudo sintetizado. Existe uma melodia só, uma cantiga de ninar: lenta e clara no lago, valsa nervosa na chefona, calma de novo quando ela dorme.
+Tudo sintetizado. Existe uma melodia só, uma cantiga de ninar: lenta e clara no lago, valsa nervosa na chefona, calma de novo quando ela dorme. O som para na pausa e quando a aba vai pro fundo.
 
 ## Cortado pra caber em 1 hora
 

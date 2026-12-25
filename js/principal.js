@@ -237,7 +237,7 @@ function desenhar(dt) {
   if (j.estado === 'titulo') { J.cam.position.set(-.6 + Math.sin(j.tempo * .1) * .4, 1.35, 8.2); J.cam.rotation.set(.1, .36 + Math.sin(j.tempo * .13) * .05, 0); }
   hud.vida(J.vida, J.vidaMax); hud.folego(J.folego, N.jogador.folegoMax); hud.cha(J.cha, N.cha.quantidade);
   hud.vinheta(Math.max(J.dor * .9, J.vivo && J.vida < J.vidaMax * .3 ? .3 : 0)); hud.chefe(j.chefe.ativa && J.vivo ? j.chefe : null);
-  hud.borda(entrada.travado ? 0 : entrada.bordaX); j.cenario.cortina.visible = !j.vencido;
+  hud.perigo(J.vivo && j.estado === 'jogando' ? j.efeitos.perigo(J.pos.x, J.pos.z) : 0); hud.borda(entrada.travado ? 0 : entrada.bordaX); j.cenario.cortina.visible = !j.vencido;
   rend.clear(); rend.render(cena, J.cam); if (j.estado !== 'titulo') { rend.clearDepth(); rend.render(J.cenaMao, J.camMao); }
 }
 let ant = 0;
