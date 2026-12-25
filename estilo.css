@@ -6,7 +6,7 @@ html, body { height: 100%; overflow: hidden; background: var(--noite); color: va
 [hidden] { display: none !important; }
 #tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
 body.jogando { cursor: none; }
-body:not(.jogando) :is(#aviso, #pedidos, #mira, #dano, #chefe) { visibility: hidden; }
+body:not(.jogando) :is(#aviso, #pedidos, #mira, #dano, #chefe, #borda) { visibility: hidden; }
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px #1b1030cc; }
 #mira { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff3d9b0; }
 #vela { position: absolute; left: max(26px, env(safe-area-inset-left)); bottom: 26px; width: 38px; height: 150px; border-radius: 7px 7px 4px 4px; background: #1b1030a8; transition: height .6s; }
@@ -32,6 +32,7 @@ body:not(.jogando) :is(#aviso, #pedidos, #mira, #dano, #chefe) { visibility: hid
 @keyframes sobe { from { opacity: 0; transform: translateY(8px); } }
 kbd { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; background: var(--cera); color: var(--noite); font: 500 21px/1 Grenze, serif; text-shadow: none; box-shadow: 0 4px 0 #b98a52; }
 kbd.rato { padding: 0 8px; } kbd svg { width: 20px; height: 28px; }
+#borda { position: absolute; top: 0; bottom: 0; right: 0; width: 9vw; opacity: 0; background: linear-gradient(90deg, #fff1cf00, #fff1cf59); } #borda.esq { right: auto; left: 0; transform: scaleX(-1); }
 #vinheta { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 48%, #b3202ecc 130%); }
 #dano { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; } #dano i { position: absolute; left: -65px; top: -185px; width: 130px; height: 38px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-top: 12px solid var(--brasa); }
 .painel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; background: #2a1d40b8; animation: surge .5s; }

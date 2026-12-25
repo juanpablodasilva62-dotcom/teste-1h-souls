@@ -4,7 +4,7 @@ export const entrada = {
   teclas: new Set(), novas: new Set(),
   dx: 0, dy: 0, clique: false, segura: false,
   travado: false, livre: false, bordaX: 0, bordaY: 0,
-  aoSoltarMouse: null, sensibilidade: 1,
+  aoSoltarMouse: null, sensibilidade: 1, prendeu: false,
 };
 let alvo = null, ux = null, uy = null, jaTravou = false;
 const USADAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyE', 'KeyQ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab']);
@@ -52,7 +52,7 @@ export function ligarEntrada(canvas) {
     const agora = document.pointerLockElement === alvo;
     const soltou = entrada.travado && !agora;
     entrada.travado = agora;
-    if (agora) { jaTravou = true; entrada.livre = false; entrada.bordaX = entrada.bordaY = 0; }
+    if (agora) { jaTravou = entrada.prendeu = true; entrada.livre = false; entrada.bordaX = entrada.bordaY = 0; }
     ux = null;
     if (soltou && entrada.aoSoltarMouse) entrada.aoSoltarMouse();
   });

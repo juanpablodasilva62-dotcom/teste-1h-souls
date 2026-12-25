@@ -136,6 +136,7 @@ function licoes(dt) {
   const J = j.jog, V = j.visto;
   if (!V.andou) { hud.pedir('andar', TECLA.wasd, 'andar'); if (J.andou > 3) V.andou = true; } else hud.tirar('andar');
   if (!V.olhou) { hud.pedir('olhar', TECLA.mouse, 'olhar'); j.yaw0 ??= J.yaw; if (Math.abs(J.yaw - j.yaw0) > .35) V.olhou = true; } else hud.tirar('olhar');
+  if (entrada.livre && !entrada.prendeu && !V.livre && V.andou) { V.livre = true; hud.aviso('', 'Este navegador não prende o mouse. Leve ele até a borda pra continuar virando; as setas também viram.', 6); }
   let perto = null, dm = 1e9; for (const i of j.inimigos) if (brigando(i)) { const d = i.distJ(); if (d < dm) { dm = d; perto = i; } }
   if (perto && !V[perto.tipo] && dm < 12) { V[perto.tipo] = true; hud.aviso(...REGRAS[perto.tipo], 5.5); }
   if (!V.golpe && perto && dm < 3.6 && !j.licao) hud.pedir('golpe', TECLA.clique, 'golpear'); else hud.tirar('golpe');
@@ -231,7 +232,7 @@ function desenhar(dt) {
   if (j.estado === 'titulo') { J.cam.position.set(-.6 + Math.sin(j.tempo * .1) * .4, 1.35, 8.2); J.cam.rotation.set(.1, .36 + Math.sin(j.tempo * .13) * .05, 0); }
   hud.vida(J.vida, J.vidaMax); hud.folego(J.folego, N.jogador.folegoMax); hud.cha(J.cha, N.cha.quantidade);
   hud.vinheta(Math.max(J.dor * .9, J.vivo && J.vida < J.vidaMax * .3 ? .3 : 0)); hud.chefe(j.chefe.ativa && J.vivo ? j.chefe : null);
-  j.cenario.cortina.visible = !j.vencido;
+  hud.borda(entrada.travado ? 0 : entrada.bordaX); j.cenario.cortina.visible = !j.vencido;
   rend.clear(); rend.render(cena, J.cam); if (j.estado !== 'titulo') { rend.clearDepth(); rend.render(J.cenaMao, J.camMao); }
 }
 let ant = 0;

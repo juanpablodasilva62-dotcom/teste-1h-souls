@@ -229,7 +229,13 @@ export class Cenario {
   fogueira() {
     const F = LUGAR.fogueira, p = []; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; p.push({ g: bola, m: em(Math.cos(a) * .78, .1, Math.sin(a) * .78, .2 + (i % 3) * .03, .15, .19, i), cor: 0x9a8a9c, topo: 0xffb27a, y0: .1, y1: .4 }); }
     for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; p.push({ g: new THREE.CylinderGeometry(.07, .09, 1, 7), m: em(Math.cos(a) * .24, .3, Math.sin(a) * .24, 1, 1, 1, -a, 0, .8), cor: 0x5a3428, topo: 0xff7a2a, y0: .1, y1: .9 }); }
-    const ban = 0xb27a50; for (const [x, z, r] of [[-2.1, 3.2, .7], [2.2, 2.9, -.6]]) p.push({ g: new THREE.CylinderGeometry(.24, .26, 1.5, 9), m: em(x, .24, z, 1, 1, 1, r, 0, Math.PI / 2), cor: ban, topo: 0xd9a070, y0: 0, y1: .5 });
+    const ban = 0xb27a50; for (const [x, z, r] of [[-2.1, 3.2, .7], [2.2, 2.9, -.6]]) { // tronco pra sentar: casca, miolo com anéis, um galho cortado e musgo
+      const m = em(x, .24, z, 1, 1, 1, r, 0, Math.PI / 2), c = Math.cos(r), s = Math.sin(r); p.push({ g: new THREE.CylinderGeometry(.24, .26, 1.5, 12), m, cor: 0x7a4a38, topo: ban, y0: 0, y1: .5 });
+      for (const [q, l, cor] of [[.205, 1.512, 0xe8bb80], [.15, 1.52, 0xc48a55], [.105, 1.528, 0xe8bb80], [.05, 1.536, 0xb0713f]]) p.push({ g: new THREE.CylinderGeometry(q, q, l, 12), m, cor });
+      p.push({ g: new THREE.CylinderGeometry(.06, .08, .2, 7), m: em(x + c * .3 + s * .12, .46, z - s * .3 + c * .12, 1, 1, 1, r, .5), cor: 0x7a4a38, topo: 0xd9a070, y0: .42, y1: .58 }, { g: bola, m: em(x - c * .35, .465, z + s * .35, .3, .045, .15, r), cor: 0x6f9a4c }, { g: bola, m: em(x - c * .55, .45, z + s * .55, .14, .05, .17, r), cor: 0x86ad58 });
+    }
+    for (const [x, z, cor] of [[1.35, 2.15, 0xf4e2c0], [-1.45, 2.3, 0x6fa3b8]]) p.push({ g: torno([[0, 0], [.055, 0], [.075, .06], [.078, .13], [.065, .13], [.06, .05], [0, .04]], 12), m: em(x, 0, z), cor }, { g: new THREE.CylinderGeometry(.064, .064, .004, 12), m: em(x, .1, z), cor: 0x9a4f28 }, { g: new THREE.TorusGeometry(.035, .011, 5, 10), m: em(x + .09, .07, z), cor });
+    p.push({ g: bola, m: em(.95, .42, .75, .032), cor: 0xffd9a0 }, { g: new THREE.TorusGeometry(.13, .014, 5, 12, Math.PI), m: em(.95, .34, .75, 1, 1, 1, .6), cor: 0x4a2a38 });
     p.push({ g: torno([[0, 0], [.13, 0], [.17, .1], [.14, .22], [.06, .27], [0, .28]], 10), m: em(.95, .12, .75), cor: 0xc4475f, topo: 0xf08a7a, y0: .1, y1: .4 }, { g: new THREE.CylinderGeometry(.02, .035, .2, 6), m: em(1.12, .26, .75, 1, 1, 1, 0, 0, -.9), cor: 0xe0707a });
     const m = new THREE.Mesh(juntar(p), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xff6a20, emissiveIntensity: .1 })); m.position.set(F.x, 0, F.z); this.cena.add(m);
     this.fogo = []; for (const [x, z, s] of [[0, 0, 2.5], [.22, .1, 1.6], [-.2, .12, 1.7], [.02, -.22, 1.7], [-.05, .2, 1.3]]) { const c = chama(s); c.position.set(F.x + x, .2, F.z + z); this.cena.add(c); this.fogo.push(c); }
@@ -262,7 +268,7 @@ export class Cenario {
   veu() {
     this.uveu = { t: this.uni.t, a: { value: 1 } };
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: this.uveu, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `uniform float t,a; varying vec2 v;
-      void main(){ float x=v.x*5., y=v.y*3.; float n=sin(x*3.+sin(y*2.4-t*.8)*1.2+t*.5)*.5+.5, m=sin(x*7.-t*.7+sin(y*5.+t)*.8)*.5+.5, g=sin(y*3.-t*1.6+x)*.5+.5; vec3 c=mix(vec3(1.,.55,.3),vec3(1.,.93,.75),n*.6+m*.4); gl_FragColor=vec4(c,(.34+.34*n*m+.16*g)*a);
+      void main(){ float x=v.x*5., y=v.y*3.; float n=sin(x*3.+sin(y*2.4-t*.8)*1.2+t*.5)*.5+.5, m=sin(x*7.-t*.7+sin(y*5.+t)*.8)*.5+.5, g=sin(y*3.-t*1.6+x)*.5+.5; vec3 c=mix(vec3(1.,.3,.1),vec3(1.,.78,.42),n*.6+m*.4); float b=smoothstep(0.,.14,v.x)*smoothstep(1.,.86,v.x)*smoothstep(0.,.16,v.y); gl_FragColor=vec4(c,(.3+.4*n*m+.18*g)*a*b);
       #include <colorspace_fragment>
       }` });
     this.cortina = new THREE.Mesh(new THREE.PlaneGeometry(5, 3), m); this.cortina.position.set(0, 1.5, LUGAR.veu.z); this.cena.add(this.cortina);

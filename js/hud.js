@@ -17,6 +17,7 @@ export const hud = {
   aviso(titulo, texto = '', dur = 4) { $('#aviso').innerHTML = (titulo ? `<em>${titulo}</em>` : '') + texto; $('#aviso').classList.add('on'); relogioAviso = dur; },
   chefe(c) { muda('ch', !!c, (v) => { $('#chefe').hidden = !v; }); if (!c) return; muda('chn', c.d.nome, (v) => { $('#chefe span').textContent = v; }); muda('chf', c.fase, (v) => $('#chefe').classList.toggle('fase2', v > 0)); muda('chv', Math.round(c.vida), () => { const s = `scaleX(${Math.max(0, c.vida / c.d.vidas[c.fase || (c.estado === 'derrete' ? 1 : 0)])})`; $('#chefe i').style.transform = s; $('#chefe u').style.transform = s; }); },
   dano(ang, cor = '') { const d = $('#dano'); d.firstElementChild.style.borderTopColor = cor; d.style.transform = `rotate(${ang}rad)`; d.style.transition = 'none'; d.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transition = 'opacity 1.1s .25s'; d.style.opacity = 0; })); },
+  borda(v) { muda('bor', Math.round(v * 5) / 5, (x) => { const b = $('#borda'); b.classList.toggle('esq', x < 0); b.style.opacity = Math.abs(x); }); },
   vinheta(v) { muda('vin', Math.round(v * 20) / 20, (x) => { $('#vinheta').style.opacity = x; }); },
   passo(dt) { if (relogioAviso > 0) { relogioAviso -= dt; if (relogioAviso <= 0) $('#aviso').classList.remove('on'); } },
   $,
